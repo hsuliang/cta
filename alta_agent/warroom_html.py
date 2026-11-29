@@ -93,6 +93,15 @@ def build_all_in_one_warroom_html(
     if not (fb_plain or ig_plain or line_plain) and social_raw:
         fb_plain = strip_md_to_plain(social_raw)
 
+    carousel_cards = [
+        (i, lbl, extract_between_tags(visual_raw, f"[CAROUSEL_{i}_START]", f"[CAROUSEL_{i}_END]"))
+        for i, lbl in [(1, "封面"), (2, "痛點／背景"), (3, "方法／步驟"), (4, "結語／呼籲")]
+    ]
+    reels_cards = [
+        (i, lbl, extract_between_tags(visual_raw, f"[REELS_{i}_START]", f"[REELS_{i}_END]"))
+        for i, lbl in [(1, "封面／Hook"), (2, "問題背景"), (3, "方法一／重點一"), (4, "方法二／重點二"), (5, "結論／CTA")]
+    ]
+
     carousel_all_raw = extract_between_tags(visual_raw, "[CAROUSEL_ALL_START]", "[CAROUSEL_ALL_END]")
     reels_all_raw = extract_between_tags(visual_raw, "[REELS_ALL_START]", "[REELS_ALL_END]")
     reels_caption_raw = extract_between_tags(visual_raw, "[REELS_CAPTION_START]", "[REELS_CAPTION_END]")
@@ -100,14 +109,35 @@ def build_all_in_one_warroom_html(
     infographic_en_raw = extract_between_tags(visual_raw, "[INFOGRAPHIC_EN_START]", "[INFOGRAPHIC_EN_END]")
     yt_thumb_raw = extract_between_tags(visual_raw, "[YT_THUMB_START]", "[YT_THUMB_END]")
 
-    visual_cards_defs = [
-        ("🎠 社群輪播圖 1:1（共 4 張獨立生圖任務 — 一鍵複製全部 4 張指令）", "📋 一鍵複製輪播圖 4 張提示詞", carousel_all_raw, False),
-        ("📽️ Reels 9:16 直式分鏡（共 5 張獨立生圖任務 — 一鍵複製全部 5 張指令）", "📋 一鍵複製 Reels 5 張提示詞", reels_all_raw, False),
+    visual_cards_defs = []
+    if any(txt for _, _, txt in carousel_cards):
+        for idx, lbl, txt in carousel_cards:
+            if txt:
+                visual_cards_defs.append(
+                    (f"🎠 社群輪播圖 1:1【第 {idx}/4 張 — {lbl}】", f"📋 複製輪播圖第 {idx} 張", txt, False)
+                )
+    elif carousel_all_raw:
+        visual_cards_defs.append(
+            ("🎠 社群輪播圖 1:1（共 4 張獨立生圖任務 — 一鍵複製全部 4 張指令）", "📋 一鍵複製輪播圖 4 張提示詞", carousel_all_raw, False)
+        )
+
+    if any(txt for _, _, txt in reels_cards):
+        for idx, lbl, txt in reels_cards:
+            if txt:
+                visual_cards_defs.append(
+                    (f"📽️ Reels 9:16 分鏡【第 {idx}/5 張 — {lbl}】", f"📋 複製 Reels 第 {idx} 張", txt, False)
+                )
+    elif reels_all_raw:
+        visual_cards_defs.append(
+            ("📽️ Reels 9:16 直式分鏡（共 5 張獨立生圖任務 — 一鍵複製全部 5 張指令）", "📋 一鍵複製 Reels 5 張提示詞", reels_all_raw, False)
+        )
+
+    visual_cards_defs.extend([
         ("📝 Reels 短影音上架文案 & Hashtags", "📋 複製 Reels 上架文案", reels_caption_raw, True),
         ("📊 資訊圖表 Infographic【繁體中文生圖提示詞 + 推薦佈局】", "📋 複製資訊圖表(中文)提示詞", infographic_zh_raw, True),
         ("📊 資訊圖表 Infographic【英文生圖提示詞 (English Prompt)】", "📋 複製資訊圖表(英文)提示詞", infographic_en_raw, True),
         ("🎬 YouTube 16:9 封面六段式生圖提示詞", "📋 複製 YT 封面提示詞", yt_thumb_raw, True),
-    ]
+    ])
     visual_cards_html = ""
     has_split_vis = any(bool(v_txt) for _, _, v_txt, _ in visual_cards_defs)
     if has_split_vis:

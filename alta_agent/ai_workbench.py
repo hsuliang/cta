@@ -703,12 +703,12 @@ def run_stage2(
         if logo_handle:
             logo_rule = f"並在畫面適當角落包含品牌 Logo 參考圖 {logo_handle}。"
             logo_inline_hint = f"（並在畫面適當角落呈現品牌 Logo {logo_handle}）"
-            reels_logo_line = f"右下角或適當角落呈現 {logo_handle} 品牌 Logo"
+            logo_restriction_line = f"禁止拼貼、分割畫面、多格漫畫，並於指定角落呈現品牌 Logo {logo_handle}。"
             yt_logo_hint = f"適當角落包含品牌 Logo {logo_handle}。"
         else:
             logo_rule = "不包含品牌 Logo 圖示。"
             logo_inline_hint = ""
-            reels_logo_line = "無"
+            logo_restriction_line = "禁止拼貼、分割畫面、多格漫畫及額外品牌 Logo。"
             yt_logo_hint = ""
 
         sys_prompt_visual = _render_prompt(
@@ -719,12 +719,9 @@ def run_stage2(
             mascot_handle=mascot_handle,
             logo_rule=logo_rule,
             logo_inline_hint=logo_inline_hint,
+            logo_restriction_line=logo_restriction_line,
             yt_logo_hint=yt_logo_hint,
             visual_style_preset=cfg.get("visual_style_preset", "自動智慧匹配（依內容主題推薦）"),
-            carousel_header=CAROUSEL_HEADER_TEMPLATE,
-            single_restriction=SINGLE_IMAGE_RESTRICTION_TEMPLATE,
-            reels_header=REELS_HEADER_TEMPLATE,
-            reels_logo_line=reels_logo_line,
             best_title=best_title,
         )
         visual_md, used_creative_model = caller.call(
