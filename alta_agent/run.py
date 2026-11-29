@@ -94,7 +94,10 @@ def main() -> int:
 
     # Social & Visual options
     parser.add_argument("--hook-style", default="", help="社群貼文開頭鉤子風格（自動 / 犀利提問 / 痛點共鳴 / 真實故事）")
-    parser.add_argument("--character", default="", help="視覺提示詞主角設定")
+    parser.add_argument("--speaker-ref", default="", help="主角（講師/來賓）ChatGPT 參考相片 @代號（如 @A-liang；無照片填「無」）")
+    parser.add_argument("--mascot-ref", default="", help="配角吉祥物 ChatGPT 參考相片 @代號（預設 @BO）")
+    parser.add_argument("--logo-ref", default="", help="Logo 參考相片 @代號（預設依系列：噗噗聊聊 @logo-1、居久屋 @logo-2）")
+    parser.add_argument("--character", default="", help="視覺提示詞主角補充描述")
     parser.add_argument("--no-logo", action="store_true", help="視覺提示詞不包含品牌 Logo")
     parser.add_argument("--visual-style", default="", help="視覺藝術風格")
 
@@ -146,6 +149,12 @@ def main() -> int:
         cfg["blog_include_summary_table"] = False
     if args.hook_style:
         cfg["social_hook_style"] = args.hook_style
+    if args.speaker_ref:
+        cfg["speaker_ref"] = args.speaker_ref
+    if args.mascot_ref:
+        cfg["mascot_ref"] = args.mascot_ref
+    if args.logo_ref:
+        cfg["logo_ref"] = args.logo_ref
     if args.character:
         cfg["visual_character_desc"] = args.character
     if args.no_logo:

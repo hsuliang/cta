@@ -26,7 +26,7 @@ description: ㄚ亮笑長個人影音轉錄與全媒體創作 Agent。當使用�
      - 模型與頻率：`--proofread-model`、`--creative-model`、`--api-interval`、`--model`（Whisper 模型）
      - 模組開關：`--only-srt`、`--no-proofread`、`--no-smart-punct`、`--keep-fillers`、`--no-titles`、`--no-blog`、`--no-social`、`--no-visual`
      - Blog 與 CTA：`--series`（預設依逐字稿內容智慧判斷噗噗聊聊/T++/居久屋/自訂）、`--cta`、`--yt-url`、`--pov`（第一人稱/第三人稱）、`--length`（約 1500/1200/800 字）、`--h2-style`（雙段式/疑問句/Emoji）、`--no-summary-table`
-     - 社群與視覺：`--hook-style`、`--character`、`--no-logo`、`--visual-style`
+     - 社群與視覺：`--hook-style`、`--speaker-ref`（主角 ChatGPT 參考圖 `@代號`，如 `@A-liang`；無照片填 `無`）、`--mascot-ref`（配角吉祥物，預設 `@BO`）、`--logo-ref`（預設噗噗聊聊 `@logo-1`、居久屋 `@logo-2`）、`--character`、`--no-logo`、`--visual-style`
      - 專有名詞：`--terms "詞1,詞2"`
 
 3. **執行第一階段（`--stage 1`）**：
@@ -36,12 +36,14 @@ description: ㄚ亮笑長個人影音轉錄與全媒體創作 Agent。當使用�
      "/Users/aliang/Github/ALTA notebooks/alta_agent/run.py" "<source>" --stage 1 [參數]
    ```
    - 完成後，將 `STAGE1_TITLES_JSON` 中的 **9 組爆款標題** 清楚列出給使用者挑選（同時附上已產出的 `.srt` 與 `.txt` 連結），請使用者回覆編號（1~9）或微調後的標題文字。
+   - **參考相片防呆詢問**：若使用者在送出時**沒有提供 `--speaker-ref`**（本集主角在 ChatGPT 的 `@代號`），請在列出 9 組標題時**一併詢問**：
+     > 「另外請問這集的主角（講師／來賓）在 ChatGPT 的參考相片 `@代號` 是什麼？（例如 `@A-liang` 或來賓代號；若無照片請回『無照片』，配角將固定搭配 `@BO` 啵亮！）」
 
 4. **執行第二階段（`--stage 2`）**：
-   - 使用者選好標題後，執行 `--stage 2` 完成 YT 簡介、Blog 專欄（含智慧判斷 CTA）、社群貼文、視覺提示詞與戰情室 HTML：
+   - 使用者選好標題（並回覆主角參考相片代號）後，執行 `--stage 2` 完成 YT 簡介、Blog 專欄（含智慧判斷 CTA）、社群貼文、視覺提示詞與戰情室 HTML：
    ```bash
    "/Users/aliang/Github/ALTA notebooks/alta_agent/.venv/bin/python" -u \
-     "/Users/aliang/Github/ALTA notebooks/alta_agent/run.py" "<out_dir>" --stage 2 --title "<使用者定案標題>" [相同覆寫參數]
+     "/Users/aliang/Github/ALTA notebooks/alta_agent/run.py" "<out_dir>" --stage 2 --title "<使用者定案標題>" --speaker-ref "<@代號或無>" [相同覆寫參數]
    ```
    - 讀取 `SUMMARY_JSON`，回報作品名稱、定案標題、智慧判斷系列與黃金三檔的 `file://` 連結。
    - **同步放入專案 `achieve/`**：將產出的 `_全媒體創作戰情室.html` 複製一份到 `/Users/aliang/Github/ALTA notebooks/achieve/`（例如依集數命名為 `EP189.html` 或 `{作品名稱}.html`），方便後續推上 GitHub 由 `update-achieve.yml` 更新戰情室目錄。

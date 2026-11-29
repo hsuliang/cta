@@ -22,7 +22,10 @@
   "blog_h2_style": "雙段式痛點／亮點標題（預設）",
   "blog_include_summary_table": true,
   "social_hook_style": "自動選擇最適鉤子",
-  "visual_character_desc": "ㄚ亮笑長（戴藍色 TFET 棒球帽、親切微笑的臺灣教育工作者形象）",
+  "speaker_ref": "",
+  "mascot_ref": "@BO",
+  "logo_ref": "",
+  "visual_character_desc": "當集講師／來賓（若無參考照片則依逐字稿特徵描述）",
   "visual_include_logo": true,
   "visual_style_preset": "自動智慧匹配（依內容主題推薦）"
 }

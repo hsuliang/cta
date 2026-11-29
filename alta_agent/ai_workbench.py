@@ -676,13 +676,50 @@ def run_stage2(
     visual_md = ""
     if cfg.get("generate_visual_prompts", True):
         print("🎨 [模組 E] 設計四大視覺生圖提示詞大禮包...", flush=True)
+        speaker_raw = (cfg.get("speaker_ref") or "").strip()
+        if speaker_raw and speaker_raw.lower() not in ("無", "無照片", "none"):
+            speaker_handle = speaker_raw if speaker_raw.startswith("@") else f"@{speaker_raw}"
+            speaker_clause = f"使用 ChatGPT 參考圖片 {speaker_handle}（本集講師／來賓，擔任畫面主角）"
+            speaker_short = speaker_handle
+        else:
+            speaker_clause = "本集講師／來賓（無參考照片，請依節目內容以文字具體描述講師的性別、年齡層、穿著與親切專業的臺灣教育／科技工作者形象，擔任畫面主角）"
+            speaker_short = "本集講師／來賓（依文字描述呈現形象）"
+
+        mascot_raw = (cfg.get("mascot_ref") or "@BO").strip()
+        mascot_handle = mascot_raw if mascot_raw.startswith("@") else f"@{mascot_raw}"
+        mascot_clause = f"{mascot_handle}（吉祥物啵亮，作為配角／陪伴者，在畫面中陪著主角互動、拿道具、比手勢或協助導讀、指著重點或做出可愛反應）"
+
         include_logo = bool(cfg.get("visual_include_logo", True))
-        logo_rule = "並在畫面適當角落包含品牌 Logo 圖示（image2）。" if include_logo else "不包含 Logo 圖示。"
-        reels_logo_line = "右下角或適當角落呈現 image2 品牌 Logo" if include_logo else "無"
+        logo_raw = (cfg.get("logo_ref") or "").strip()
+        logo_handle = ""
+        if include_logo:
+            if logo_raw and logo_raw.lower() not in ("無", "none"):
+                logo_handle = logo_raw if logo_raw.startswith("@") else f"@{logo_raw}"
+            elif "噗噗聊聊" in detected_series_name or "噗噗聊聊" in stem:
+                logo_handle = "@logo-1"
+            elif "居久屋" in detected_series_name or "居久屋" in stem:
+                logo_handle = "@logo-2"
+
+        if logo_handle:
+            logo_rule = f"並在畫面適當角落包含品牌 Logo 參考圖 {logo_handle}。"
+            logo_inline_hint = f"（並在畫面適當角落呈現品牌 Logo {logo_handle}）"
+            reels_logo_line = f"右下角或適當角落呈現 {logo_handle} 品牌 Logo"
+            yt_logo_hint = f"適當角落包含品牌 Logo {logo_handle}。"
+        else:
+            logo_rule = "不包含品牌 Logo 圖示。"
+            logo_inline_hint = ""
+            reels_logo_line = "無"
+            yt_logo_hint = ""
+
         sys_prompt_visual = _render_prompt(
             "visual.txt",
-            visual_character_desc=cfg.get("visual_character_desc", "ㄚ亮笑長"),
+            speaker_clause=speaker_clause,
+            speaker_short=speaker_short,
+            mascot_clause=mascot_clause,
+            mascot_handle=mascot_handle,
             logo_rule=logo_rule,
+            logo_inline_hint=logo_inline_hint,
+            yt_logo_hint=yt_logo_hint,
             visual_style_preset=cfg.get("visual_style_preset", "自動智慧匹配（依內容主題推薦）"),
             carousel_header=CAROUSEL_HEADER_TEMPLATE,
             single_restriction=SINGLE_IMAGE_RESTRICTION_TEMPLATE,
