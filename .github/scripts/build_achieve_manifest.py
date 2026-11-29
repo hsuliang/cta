@@ -32,14 +32,21 @@ def get_git_date(rel_path: str) -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
-def detect_series(title: str, filename: str, labels: list[str]) -> str:
-    joined = f"{title} {filename} {' '.join(labels)}"
-    if "T++" in joined or "年華" in joined or "數位科技思辨課" in joined:
-        return "T++教育+年華"
-    if "噗噗聊聊" in joined or re.search(r"EP\d+", filename, re.I):
-        return "噗噗聊聊 Podcast"
+def detect_series(title: str, source_name: str, filename: str, labels: list[str]) -> str:
+    joined = f"{title} {source_name} {filename} {' '.join(labels)}"
     if "居久屋" in joined:
         return "居久屋課程筆記"
+    if "噗噗聊聊" in joined:
+        return "噗噗聊聊 Podcast"
+    if (
+        "T++" in joined
+        or "數位科技思辨課" in joined
+        or any("T++" in lb or "年華" in lb for lb in labels)
+        or "年華" in source_name
+    ):
+        return "T++教育+年華"
+    if re.search(r"EP\d+", filename, re.I):
+        return "噗噗聊聊 Podcast"
     return "精選專題"
 
 
@@ -60,7 +67,7 @@ def parse_html_entry(p: Path) -> dict:
     labels = [t.strip() for t in strip_tags(m_labels.group(1)).split(",") if t.strip()] if m_labels else []
 
     title = blog_title or raw_html_title or p.stem
-    series = detect_series(title, p.name, labels)
+    series = detect_series(title, raw_html_title, p.name, labels)
     rel_path = str(p.relative_to(ROOT)).replace("\\", "/")
 
     return {
