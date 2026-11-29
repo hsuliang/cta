@@ -448,7 +448,7 @@ def run_stage1(
     used_creative_model = creative_model
     if not only_srt and cfg.get("generate_titles_and_chapters", True):
         print("🔥 [模組 B1] 發想 9 組爆款主副標題...", flush=True)
-        sys_prompt_titles = _render_prompt("titles.txt", pos_str=pos_str)
+        sys_prompt_titles = _load_prompt("titles.txt")
         t_raw, used_creative_model = caller.call(
             prompt="請根據以下內容發想 3 大方案共 9 組爆款主副標題：\n" + "\n".join(proofread_txt_lines)[:35000],
             system_instruction=sys_prompt_titles,
