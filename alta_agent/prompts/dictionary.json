@@ -1,0 +1,137 @@
+{
+  "positive_terms": [
+    "ㄚ亮笑長",
+    "ALTA",
+    "NotebookLM",
+    "Gemini",
+    "噗噗聊聊",
+    "居久屋",
+    "T++",
+    "TFET",
+    "居久屋微醺夜",
+    "小壁虎",
+    "謙懿科技",
+    "傑可達數位",
+    "元禎",
+    "多益",
+    "TOEIC",
+    "TOEIC Bridge",
+    "Notebook",
+    "Gemini Notebook",
+    "林玉玫",
+    "陳佳釧",
+    "佳釧",
+    "王玉珍",
+    "玉珍",
+    "黃志翔",
+    "橘子腦師",
+    "方俊為",
+    "居久屋課程筆記",
+    "T++教育+年華",
+    "數位科技思辨課",
+    "俞君",
+    "陳香吟",
+    "陳世銘",
+    "世銘校長",
+    "茶米",
+    "小益",
+    "洪進益",
+    "阿剛",
+    "阿倫"
+  ],
+  "negative_terms": [],
+  "replace_rules": [
+    {
+      "original": "阿亮校長",
+      "replacement": "ㄚ亮笑長"
+    },
+    {
+      "original": "小屁股",
+      "replacement": "小壁虎"
+    },
+    {
+      "original": "瀑布聊聊",
+      "replacement": "噗噗聊聊"
+    },
+    {
+      "original": "阿蓮校長",
+      "replacement": "ㄚ亮笑長"
+    },
+    {
+      "original": "也走開聊",
+      "replacement": "每週開聊"
+    },
+    {
+      "original": "千億科技",
+      "replacement": "謙懿科技"
+    },
+    {
+      "original": "捷可達",
+      "replacement": "傑可達"
+    },
+    {
+      "original": "換名",
+      "replacement": "冠名"
+    },
+    {
+      "original": "瀑瀑瀟瀟瀟",
+      "replacement": "噗噗聊聊"
+    },
+    {
+      "original": "小壹",
+      "replacement": "小益"
+    },
+    {
+      "original": "德報",
+      "replacement": "得報"
+    },
+    {
+      "original": "得爆",
+      "replacement": "得報"
+    },
+    {
+      "original": "黃志祥",
+      "replacement": "黃志翔"
+    },
+    {
+      "original": "曾家瑋",
+      "replacement": "曾佳偉"
+    },
+    {
+      "original": "福音國中",
+      "replacement": "福營國中"
+    },
+    {
+      "original": "方俊偉",
+      "replacement": "方俊為"
+    },
+    {
+      "original": "阿亮笑長",
+      "replacement": "ㄚ亮笑長"
+    },
+    {
+      "original": "丫亮校長",
+      "replacement": "ㄚ亮笑長"
+    },
+    {
+      "original": "阿林校長",
+      "replacement": "ㄚ亮笑長"
+    },
+    {
+      "original": "思辯",
+      "replacement": "思辨"
+    },
+    {
+      "original": "居酒屋外",
+      "replacement": "居久屋"
+    },
+    {
+      "original": "瀑瀑聊聊",
+      "replacement": "噗噗聊聊"
+    },
+    {
+      "original": "查米",
+      "replacement": "茶米"
+    }
+  ]
+}

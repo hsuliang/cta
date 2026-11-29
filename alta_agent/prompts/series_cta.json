@@ -1,0 +1,20 @@
+{
+  "噗噗聊聊": {
+    "series_name": "《噗噗聊聊》Podcast 系列",
+    "series_prefix": "噗噗聊聊 ",
+    "base_tags": ["噗噗聊聊", "教育現場", "數位教學"],
+    "cta_html": "<h2>喜歡噗噗聊聊嗎？</h2>\n<p>如果你想要了解更多關於教育及 <a href=\"https://bit.ly/PuChatPodcast\" rel=\"noopener noreferrer\" target=\"_blank\">Podcast</a> 的內容，歡迎追蹤我們的節目，一起探索教育的無限可能。</p>\n<ul>\n  <li><a href=\"https://bit.ly/PuChatFB\" rel=\"noopener noreferrer\" target=\"_blank\">噗噗聊聊粉絲專頁</a></li>\n  <li><a href=\"https://bit.ly/PuChatYT\" rel=\"noopener noreferrer\" target=\"_blank\">噗噗聊聊Youtube頻道</a></li>\n  <li><a href=\"https://bit.ly/PuChatPodcast\" rel=\"noopener noreferrer\" target=\"_blank\">噗噗聊聊Podcast</a></li>\n  <li><a href=\"https://bit.ly/aliangblog\" rel=\"noopener noreferrer\" target=\"_blank\">ㄚ亮笑長練功坊Blog</a></li>\n</ul>"
+  },
+  "T++": {
+    "series_name": "【T++教育+年華課程筆記】系列",
+    "series_prefix": "【T++教育+年華課程筆記】",
+    "base_tags": ["T++", "T++教育+年華", "教育", "教學創新"],
+    "cta_html": "<h2>🏃‍♂️ 手刀追蹤我們，精采不錯過~</h2>\n<ul>\n  <li>✅ 官方LINE：<a href=\"https://lin.ee/f6w421d\" rel=\"noopener noreferrer\" target=\"_blank\">https://lin.ee/f6w421d</a></li>\n  <li>✅ IG追蹤：<a href=\"https://www.instagram.com/t.plus.plus/\" rel=\"noopener noreferrer\" target=\"_blank\">https://www.instagram.com/t.plus.plus/</a></li>\n  <li>✅ FB粉專：<a href=\"https://www.facebook.com/tplusplus.tw\" rel=\"noopener noreferrer\" target=\"_blank\">https://www.facebook.com/tplusplus.tw</a></li>\n</ul>"
+  },
+  "居久屋": {
+    "series_name": "【居久屋課程筆記】系列",
+    "series_prefix": "【居久屋課程筆記】",
+    "base_tags": ["居久屋微醺夜", "AI教學應用", "數位教學"],
+    "cta_html": "<h2>🎁 喜歡我們的課程嗎？</h2>\n<p>如果你想要學習更多學科教學知識與科技應用，歡迎訂閱謙懿科技 Youtube 頻道，記得按讚追蹤我們的節目，一起探索教育的無限可能。</p>\n<ul>\n  <li>謙懿科技Youtube：<a href=\"https://www.youtube.com/@morganfang0905\" rel=\"noopener noreferrer\" target=\"_blank\">http://www.youtube.com/@morganfang0905</a></li>\n  <li>ㄚ亮笑長練功坊Blog：<a href=\"https://bit.ly/aliangblog\" rel=\"noopener noreferrer\" target=\"_blank\">https://bit.ly/aliangblog</a></li>\n</ul>"
+  }
+}
