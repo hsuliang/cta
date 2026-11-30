@@ -51,19 +51,47 @@ def build_copy_btn_html(text_to_copy: str, label: str = "📋 一鍵複製", bg:
 
 
 def _extract_reels_overlay_text(card_txt: str) -> str:
-    """Extract on-image text from a Reels card's [文字與排版] / 【圖片文字與排版】 section."""
+    """Extract on-image text from a Reels card's text section (supports Track 1/2 and legacy formats)."""
     if not card_txt:
         return ""
     sec_match = re.search(
         r"(?:\[文字與排版\]|【圖片文字與排版】)([\s\S]*?)(?:\n(?:\[[^\]]+\]|【[^】]+】)|$)",
         card_txt,
     )
-    section = sec_match.group(1).strip() if sec_match else card_txt
-    quoted = re.findall(r"[「『\"]([^」』\"]+)[」』\"]", section)
-    if quoted:
-        return "".join(quoted)
-    cleaned = re.sub(r"[（(][^）)]*[）)]", "", section)
-    return cleaned.strip()
+    if sec_match:
+        section = sec_match.group(1).strip()
+        quoted = re.findall(r"[「『\"]([^」』\"]+)[」』\"]", section)
+        if quoted:
+            return "".join(quoted)
+        cleaned = re.sub(r"[（(][^）)]*[）)]", "", section)
+        return cleaned.strip()
+
+    # Legacy [第 N 張] format: 主標與副標：... CTA：...
+    leg_match = re.search(
+        r"(主標與副標：[\s\S]*?)(?:\nLogo 處理：|\n安全區與留白限制：|$)",
+        card_txt,
+    )
+    if leg_match:
+        block = leg_match.group(1)
+        block = re.sub(r"(?:主標與副標：|主標：|副標：|重點最多\s*\d+\s*點：|CTA：\s*無|CTA：|\b\d+\.\s*)", "", block)
+        return block.strip()
+
+    return ""
+
+
+def _split_legacy_reels_all(reels_all_raw: str) -> list[tuple[int, str, str]]:
+    """Split legacy [REELS_ALL] text containing [第 1 張]..[第 5 張] into 5 card tuples."""
+    if not reels_all_raw:
+        return []
+    parts = re.split(r"(?=\[第\s*\d+\s*張\])", reels_all_raw)
+    labels = {1: "封面／Hook", 2: "問題背景", 3: "方法一／重點一", 4: "方法二／重點二", 5: "結論／CTA"}
+    cards: list[tuple[int, str, str]] = []
+    for part in parts:
+        m = re.match(r"\[第\s*(\d+)\s*張\]", part.strip())
+        if m:
+            idx = int(m.group(1))
+            cards.append((idx, labels.get(idx, f"第 {idx} 張"), part.strip()))
+    return cards
 
 
 def _calc_reels_duration(char_count: int) -> float:
@@ -378,7 +406,8 @@ def build_all_in_one_warroom_html(
             + "</div>"
         )
 
-    reels_ffmpeg_html = _build_reels_ffmpeg_section(reels_cards, stem=stem, out_dir=out_dir)
+    reels_for_edit = reels_cards if any(txt for _, _, txt in reels_cards) else _split_legacy_reels_all(reels_all_raw)
+    reels_ffmpeg_html = _build_reels_ffmpeg_section(reels_for_edit, stem=stem, out_dir=out_dir)
     if reels_ffmpeg_html:
         sections_html.append(reels_ffmpeg_html)
 
