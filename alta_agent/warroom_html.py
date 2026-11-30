@@ -50,6 +50,116 @@ def build_copy_btn_html(text_to_copy: str, label: str = "📋 一鍵複製", bg:
     )
 
 
+def _extract_reels_overlay_text(card_txt: str) -> str:
+    """Extract on-image text from a Reels card's [文字與排版] section."""
+    if not card_txt:
+        return ""
+    sec_match = re.search(r"\[文字與排版\]([\s\S]*?)(?:\n\[[^\]]+\]|$)", card_txt)
+    section = sec_match.group(1).strip() if sec_match else card_txt
+    quoted = re.findall(r"[「『\"]([^」』\"]+)[」』\"]", section)
+    if quoted:
+        return "".join(quoted)
+    cleaned = re.sub(r"[（(][^）)]*[）)]", "", section)
+    return cleaned.strip()
+
+
+def _calc_reels_duration(char_count: int) -> float:
+    """Apply Reels.md formula: round_to_0.5(chars / 5 + 1.5), clamped to [2.5, 8.5]."""
+    raw = (char_count / 5.0) + 1.5
+    rounded = round(raw * 2.0) / 2.0
+    return max(2.5, min(8.5, rounded))
+
+
+def _build_reels_ffmpeg_section(reels_cards: list[tuple[int, str, str]]) -> str:
+    """Build Section 6: Antigravity FFmpeg Reels editing prompts with auto-calculated durations."""
+    active = [(idx, lbl, txt) for idx, lbl, txt in reels_cards if txt]
+    if not active:
+        return ""
+
+    timings: list[tuple[int, str, int, float]] = []
+    for idx, lbl, txt in active:
+        overlay = _extract_reels_overlay_text(txt)
+        chars = len(re.sub(r"\s+", "", overlay))
+        secs = _calc_reels_duration(chars)
+        timings.append((idx, lbl, chars, secs))
+
+    total_raw = sum(s for _, _, _, s in timings)
+    xfade_sec = 0.4
+    total_est = max(0.0, total_raw - xfade_sec * max(0, len(timings) - 1))
+
+    dur_lines = "\n".join(
+        f"- 第 {idx} 張（{lbl}）：{secs:.1f} 秒" for idx, lbl, _, secs in timings
+    )
+    summary_chips = " ".join(
+        f'<span style="background:#fff3e0; color:#e65100; border:1px solid #ffcc80; padding:3px 9px; border-radius:99px; font-size:12px; font-weight:bold;">'
+        f"第{idx}張 {chars}字 → {secs:.1f}s</span>"
+        for idx, _, chars, secs in timings
+    )
+
+    transitions_adv = [
+        ("zoomin", "推進放大，帶出正文"),
+        ("smoothleft", "柔順左滑，延續閱讀"),
+        ("smoothleft", "柔順左滑，延續閱讀"),
+        ("fadeblack", "黑場過渡，聚焦結尾呼籲"),
+    ]
+    trans_lines = []
+    for i in range(len(timings) - 1):
+        code, desc = transitions_adv[i] if i < len(transitions_adv) else ("smoothleft", "柔順左滑")
+        trans_lines.append(f"   - 第 {timings[i][0]} 張 切到 第 {timings[i + 1][0]} 張：使用 {code}（{desc}）")
+    trans_block = "\n".join(trans_lines)
+
+    common_header = (
+        f"請自動掃描目前資料夾中的所有圖片檔（支援 .png、.jpg、.jpeg、.webp），依照檔名中的數字順序由小到大排列"
+        f"（共 {len(timings)} 張 9:16 圖卡），並依下列各自指定的停留秒數，合成為一支無音軌的 IG Reels 直式影片（output_reels.mp4）。\n\n"
+        f"各張圖片的指定停留秒數如下（依圖面字數公式精算，請依序精準設定）：\n"
+        f"{dur_lines}\n\n"
+        f"嚴格執行規格：\n"
+        f"1. 畫布與相容性：先將每張圖片等比例縮放並補齊或置中裁切至統一 1080x1920、幀率 30fps、統一時間基準（fps=30, settb=AVTB），"
+        f"使用 H.264 編碼與 yuv420p 色彩格式（確保 iPhone 與 IG 上傳不黑屏），輸出無音軌純畫面 MP4。\n"
+        f"2. 保護文字安全運鏡：每張圖片在其指定的停留秒數內，以畫面正中心為基準加上極輕微的緩慢放大（從 1.00 倍平滑放大至 1.02 倍），"
+        f"確保圖片四周安全區內的文字完全不被裁切。\n"
+    )
+
+    adv_prompt = (
+        common_header
+        + f"3. 精準轉場與分段混搭：圖片之間加上 {xfade_sec} 秒的轉場（FFmpeg xfade），請依序套用以下不同的轉場特效以提升節奏感：\n"
+        + f"{trans_block}\n"
+        + "   請根據每張圖片不同的停留秒數，自動精算每一段 xfade 的準確 offset 時間點，確保總片長與轉場完全對齊不跑拍。\n\n"
+        + "請直接撰寫腳本並呼叫本機 FFmpeg 執行渲染輸出。"
+    )
+
+    basic_prompt = (
+        common_header
+        + f"3. 精準轉場偏移計算：圖片之間統一加上 {xfade_sec} 秒的平滑交叉淡入淡出（FFmpeg xfade，代碼 fade），"
+        + "請根據每張圖片不同的停留秒數自動精算每一段 xfade 的準確 offset 時間點，確保總片長與轉場完全對齊不跑拍。\n\n"
+        + "請直接撰寫腳本並呼叫本機 FFmpeg 執行渲染輸出。"
+    )
+
+    cards_html = ""
+    for title, btn_lbl, prompt_txt in [
+        ("🚀 進階版指令（推薦）：分段混搭轉場（zoomin → smoothleft → fadeblack）", "📋 複製進階版剪輯指令", adv_prompt),
+        ("✨ 基礎版指令：統一柔順交叉淡化（fade，最穩重百搭）", "📋 複製基礎版剪輯指令", basic_prompt),
+    ]:
+        btn = build_copy_btn_html(prompt_txt, btn_lbl, bg="#e65100", small=False)
+        cards_html += (
+            '<div style="background:#fff8f1; border:1px solid #ffe0b2; border-radius:10px; padding:12px 14px; margin-bottom:12px;">'
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">'
+            f'<b style="color:#bf360c; font-size:14.5px;">{html_escape(title)}</b>{btn}</div>'
+            f'<pre style="margin:0; white-space:pre-wrap; word-break:break-word; font-family:inherit; font-size:13.5px; color:#263238; background:#ffffff; padding:12px; border-radius:6px; border:1px solid #ffe0b2; max-height:360px; overflow:auto; line-height:1.68;">{html_escape(prompt_txt)}</pre>'
+            "</div>"
+        )
+
+    return (
+        '<div id="sec-reels-edit" style="background:#ffffff; border:1px solid #cfd8dc; border-top:4px solid #e65100; border-radius:12px; padding:18px 20px; margin-bottom:18px; box-shadow:0 2px 8px rgba(0,0,0,0.04);">'
+        '<h2 style="margin:0 0 8px 0; font-size:18px; color:#bf360c;">🎬 六、Reels 圖卡轉影片：Antigravity FFmpeg 剪輯提示詞（依字數自動精算秒數）</h2>'
+        '<div style="font-size:12.5px; color:#5d4037; margin-bottom:10px;">將生好的 9:16 圖卡依數字順序命名（如 <code>1_封面.png</code>、<code>2_痛點.png</code>…）放入資料夾後，複製下方任一指令貼給 Antigravity 即可自動合成 <code>output_reels.mp4</code>。</div>'
+        f'<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:12px;">{summary_chips}'
+        f'<span style="background:#fbe9e7; color:#bf360c; border:1px solid #ffab91; padding:3px 10px; border-radius:99px; font-size:12px; font-weight:bold;">⏱️ 預估總片長：約 {total_est:.1f} 秒</span></div>'
+        + cards_html
+        + "</div>"
+    )
+
+
 def build_all_in_one_warroom_html(
     stem: str,
     readable_txt: str = "",
@@ -252,11 +362,15 @@ def build_all_in_one_warroom_html(
             + "</div>"
         )
 
+    reels_ffmpeg_html = _build_reels_ffmpeg_section(reels_cards)
+    if reels_ffmpeg_html:
+        sections_html.append(reels_ffmpeg_html)
+
     if readable_txt:
         sections_html.append(
             '<div id="sec-transcript" style="background:#ffffff; border:1px solid #cfd8dc; border-top:4px solid #37474f; border-radius:12px; padding:18px 20px; margin-bottom:18px; box-shadow:0 2px 8px rgba(0,0,0,0.04);">'
             '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">'
-            '<div><h2 style="margin:0; font-size:18px; color:#263238;">📄 六、高可讀性全本順稿文稿（同步存為 <code>'
+            '<div><h2 style="margin:0; font-size:18px; color:#263238;">📄 七、高可讀性全本順稿文稿（同步存為 <code>'
             + html_escape(stem)
             + ".txt</code>）</h2>"
             + '<div style="font-size:12.5px; color:#546e7a; margin-top:2px;">完整保留原音檔敘述脈絡與細節，已分段並加上標點與段落小標，適合閱讀、發講義或匯入 NotebookLM。</div></div>'
@@ -277,7 +391,8 @@ def build_all_in_one_warroom_html(
         '<a href="#sec-blog" style="color:#fff; background:rgba(255,255,255,0.18); padding:4px 10px; border-radius:99px; text-decoration:none;">✍️ 3.Blog專欄</a>'
         '<a href="#sec-social" style="color:#fff; background:rgba(255,255,255,0.18); padding:4px 10px; border-radius:99px; text-decoration:none;">📱 4.社群貼文</a>'
         '<a href="#sec-visual" style="color:#fff; background:rgba(255,255,255,0.18); padding:4px 10px; border-radius:99px; text-decoration:none;">🎨 5.生圖提示詞</a>'
-        '<a href="#sec-transcript" style="color:#fff; background:rgba(255,255,255,0.18); padding:4px 10px; border-radius:99px; text-decoration:none;">📄 6.全本順稿</a>'
+        + ('<a href="#sec-reels-edit" style="color:#fff; background:rgba(255,255,255,0.18); padding:4px 10px; border-radius:99px; text-decoration:none;">🎬 6.Reels剪輯</a>' if reels_ffmpeg_html else "")
+        + '<a href="#sec-transcript" style="color:#fff; background:rgba(255,255,255,0.18); padding:4px 10px; border-radius:99px; text-decoration:none;">📄 7.全本順稿</a>'
         "</div></div>"
     )
 
