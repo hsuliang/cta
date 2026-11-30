@@ -12,7 +12,7 @@ def strip_md_to_plain(text: str) -> str:
         return ""
     s = text.replace("\r\n", "\n")
     s = re.sub(r"^\s*```[a-zA-Z]*\s*$", "", s, flags=re.M)
-    s = re.sub(r"^\s*#{1,6}\s*", "", s, flags=re.M)
+    s = re.sub(r"^\s*#{1,6}\s+", "", s, flags=re.M)
     s = re.sub(r"\*\*(.+?)\*\*", r"\1", s)
     s = re.sub(r"__(.+?)__", r"\1", s)
     s = re.sub(r"`([^`]+)`", r"\1", s)

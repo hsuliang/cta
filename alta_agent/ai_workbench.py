@@ -340,6 +340,57 @@ def _format_blog_post_title(
     return f"{series_prefix}{t}"
 
 
+def _resolve_fb_series_tags(detected_series_name: str, stem: str = "") -> tuple[str, str]:
+    """Return (fb_series_label, fb_series_hashtag) for the given series."""
+    combined = f"{detected_series_name} {stem}"
+    if "居久屋" in combined:
+        return "居久屋微醺夜", "#居久屋微醺夜"
+    if "噗噗聊聊" in combined:
+        return "噗噗聊聊", "#噗噗聊聊"
+    if "T++" in combined or "年華" in combined:
+        return "T++教育+年華", "#T加加教育年華"
+    return "ㄚ亮笑長練功坊", "#ㄚ亮笑長練功坊"
+
+
+def _enforce_fb_post_template(social_md: str, fb_series_label: str, fb_series_hashtag: str) -> str:
+    """Ensure [FB_POST_START]..[FB_POST_END] has exact required header, CTA footer, and 3 hashtags."""
+    if not social_md:
+        return social_md
+    m = re.search(r"(\[FB_POST_START\])([\s\S]*?)(\[FB_POST_END\])", social_md, re.I)
+    if not m:
+        return social_md
+
+    body = strip_md_to_plain(m.group(2))
+    header_line = f"【{fb_series_label}】補課囉～"
+    like_line = "#留言52表示你喜歡"
+    cta_line = "👉 點擊留言處連結閱讀「ㄚ亮笑長練功坊」完整部落格文章"
+
+    lines = [ln.rstrip() for ln in body.splitlines()]
+    # Extract hashtags from the last line if present (excluding series hashtag)
+    extra_tags: list[str] = []
+    if lines and "#" in lines[-1]:
+        found = re.findall(r"#[^\s#]+", lines[-1])
+        for tag in found:
+            if tag != fb_series_hashtag and tag != like_line and tag not in extra_tags:
+                extra_tags.append(tag)
+        if found:
+            lines.pop()
+
+    cleaned_lines = []
+    for ln in lines:
+        s = ln.strip()
+        if s == header_line or s == like_line or s == cta_line:
+            continue
+        if "貼上 Blog 文章連結" in s or "完整部落格文章請看" in s:
+            continue
+        cleaned_lines.append(ln)
+
+    body_core = "\n".join(cleaned_lines).strip()
+    tags_tail = " ".join([fb_series_hashtag] + extra_tags[:2])
+    new_fb = f"{header_line}\n{like_line}\n\n{body_core}\n\n{cta_line}\n{tags_tail}"
+    return social_md[: m.start(2)] + "\n" + new_fb + "\n" + social_md[m.end(2) :]
+
+
 def run_stage1(
     stem: str,
     raw_data: dict,
@@ -696,9 +747,12 @@ def run_stage2(
     social_md = ""
     if cfg.get("generate_social_posts", True):
         print("📱 [模組 D] 撰寫 FB / IG / LINE 三平台純文字社群貼文...", flush=True)
+        fb_series_label, fb_series_hashtag = _resolve_fb_series_tags(detected_series_name, stem)
         sys_prompt_social = _render_prompt(
             "social.txt",
             social_hook_style=cfg.get("social_hook_style", "自動選擇最適鉤子"),
+            fb_series_label=fb_series_label,
+            fb_series_hashtag=fb_series_hashtag,
             pos_str=pos_str,
         )
         social_md, used_creative_model = caller.call(
@@ -706,6 +760,7 @@ def run_stage2(
             system_instruction=sys_prompt_social,
             requested_model=creative_model,
         )
+        social_md = _enforce_fb_post_template(social_md, fb_series_label, fb_series_hashtag)
 
     # --- Module E: Visual Prompts ---
     visual_md = ""
@@ -872,6 +927,11 @@ def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
         f"[YT_DESC_START]\n{yt_desc_plain}\n[YT_DESC_END]"
     )
 
+    fb_series_label, fb_series_hashtag = _resolve_fb_series_tags(detected_series_name, stem)
+    social_md_final = _enforce_fb_post_template(
+        agy_creative.get("social_md") or "", fb_series_label, fb_series_hashtag
+    )
+
     warroom_html = build_all_in_one_warroom_html(
         stem=stem,
         readable_txt=readable_full_txt,
@@ -882,7 +942,7 @@ def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
         blog_title=final_post_title,
         blog_html=blog_html_final,
         seo_data=seo_data,
-        social_raw=agy_creative.get("social_md") or "",
+        social_raw=social_md_final,
         visual_raw=agy_creative.get("visual_md") or "",
     )
     warroom_path = out_dir / f"{stem}_全媒體創作戰情室.html"
