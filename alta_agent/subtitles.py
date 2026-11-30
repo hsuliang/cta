@@ -20,10 +20,18 @@ def to_trad_tw(text):
     return text
 
 
+_HALLUCINATION_RE = re.compile(
+    r'^(?:字幕由\s*Amara\.org\s*社群提供|Subtitles\s+by\s+the\s+Amara\.org\s+community|請不吝點[贊讚]\s*訂閱\s*轉發.*|感謝觀看.*|謝謝大家觀看.*)$',
+    re.I,
+)
+
+
 def clean_text_deterministic(text, replace_rules=None):
     if not text:
         return '', 0
     s = to_trad_tw(text.strip())
+    if _HALLUCINATION_RE.match(s):
+        return '', 0
     s = re.sub(r'^[\[\(【（]?\s*(?:音樂|music|Music|MUSIC|♪+|♫+)\s*[\]\)】）]?$', '【音樂】', s)
     s = re.sub(r'\b([A-Z])(?:\s+([A-Z]))+\b', lambda m: re.sub(r'\s+', '', m.group(0)), s)
     applied_count = 0
