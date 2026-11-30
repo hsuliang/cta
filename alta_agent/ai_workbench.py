@@ -862,8 +862,59 @@ def run_stage2(
     }
 
 
+def _validate_agy_creative(agy_creative: dict) -> None:
+    """Enforce Track 1 quality & tag parity on Track 2 agy_creative.json before assembling."""
+    errors = []
+    body_html = (agy_creative.get("body_html") or "").strip()
+    if not body_html:
+        errors.append("缺少 body_html（Blog 正文）")
+    else:
+        plain_len = len(re.sub(r"<[^>]+>", "", body_html).strip())
+        if plain_len < 1500:
+            errors.append(f"Blog 正文純文字長度僅 {plain_len} 字，低於品質門檻 1500 字（目標 2500~3500 字）")
+        if "精華導讀" not in body_html:
+            errors.append("Blog 缺少開頭『📌 本集 30 秒精華導讀』HTML 卡片")
+        if body_html.count("<h2") < 3:
+            errors.append("Blog 至少需有 3 個以上 <h2> 主題段落")
+        if "<hr" not in body_html:
+            errors.append("Blog <h2> 區塊之間缺少 <hr> 分隔線")
+        if body_html.count("<blockquote") < 2:
+            errors.append("Blog 至少需包含 2 處核心金句 <blockquote>（且須含 text-align:left; font-style:normal;）")
+        if "<table" not in body_html:
+            errors.append("Blog 缺少文末『重點回顧表格』（<table>）")
+
+    seo = agy_creative.get("seo_data") or {}
+    for k in ("seo_title", "meta_description", "slug", "labels", "core_keywords", "long_tail_keywords"):
+        if not seo.get(k):
+            errors.append(f"seo_data 缺少欄位：{k}")
+
+    yt_desc = (agy_creative.get("yt_desc_plain") or "").strip()
+    for sec in ("【📌 本集精華簡介】", "【✨ 本集三大核心重點】", "【⏱️ 時間軸章節快速跳轉】", "【🗂️ 各章節重點導覽】"):
+        if sec not in yt_desc:
+            errors.append(f"yt_desc_plain 缺少必要區塊：{sec}")
+
+    social_md = (agy_creative.get("social_md") or "").strip()
+    for tag in ("[FB_POST_START]", "[IG_POST_START]", "[LINE_POST_START]"):
+        if tag not in social_md:
+            errors.append(f"social_md 缺少拆卡標籤：{tag}")
+
+    visual_md = (agy_creative.get("visual_md") or "").strip()
+    required_vis_tags = (
+        [f"[CAROUSEL_{i}_START]" for i in range(1, 5)]
+        + [f"[REELS_{i}_START]" for i in range(1, 6)]
+        + ["[REELS_CAPTION_START]", "[INFOGRAPHIC_ZH_START]", "[INFOGRAPHIC_EN_START]", "[YT_THUMB_START]"]
+    )
+    missing_vis = [t for t in required_vis_tags if t not in visual_md]
+    if missing_vis:
+        errors.append(f"visual_md 缺少拆卡標籤：{', '.join(missing_vis)}")
+
+    if errors:
+        raise ValueError("❌ Track 2 (agy_creative.json) 品質／格式防呆檢查未通過：\n- " + "\n- ".join(errors))
+
+
 def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
     """Track 2: Assemble warroom HTML & push Blogger draft from AGY-authored creative JSON."""
+    _validate_agy_creative(agy_creative)
     stem = stage1_state["stem"]
     out_dir = Path(stage1_state["out_dir"])
     meta_dir = out_dir / "_meta"
