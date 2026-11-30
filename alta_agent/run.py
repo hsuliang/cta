@@ -85,6 +85,7 @@ def main() -> int:
     parser.add_argument("--title", default="", help="指定定案標題（或給 --title-index 1~9）")
     parser.add_argument("--title-index", type=int, default=0, help="在 --stage 2 時依編號 (1~9) 挑選標題")
     parser.add_argument("--series", default="", help="指定專欄系列（自動偵測 / 噗噗聊聊 / T++ / 居久屋）")
+    parser.add_argument("--ep", default="", help="指定集數編號（如 EP189 或 189，供噗噗聊聊 Blog 標題前綴使用）")
     parser.add_argument("--cta", default="", help="單次自訂 CTA 文字或 HTML")
     parser.add_argument("--yt-url", default="", help="嵌入 Blog 頂部之 YouTube 網址")
     parser.add_argument("--pov", default="", help="文章敘事人稱（第一人稱 / 第三人稱）")
@@ -139,6 +140,8 @@ def main() -> int:
         cfg["generate_visual_prompts"] = False
     if args.series:
         cfg["blog_series_template"] = args.series
+    if args.ep:
+        cfg["ep_number"] = args.ep
     if args.yt_url:
         cfg["blog_youtube_url"] = args.yt_url
     if args.pov:

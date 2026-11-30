@@ -309,6 +309,37 @@ def _extract_recommended_title(raw_titles_text: str, fallback_stem: str) -> str:
     return fallback_stem
 
 
+def _format_blog_post_title(
+    base_title: str,
+    series_prefix: str,
+    detected_series_name: str,
+    stem: str,
+    ep_override: str = "",
+) -> str:
+    """Prepend series prefix (e.g. 【居久屋課程筆記】, 【T++教育+年華課程筆記】, 噗噗聊聊 EPXXX ) to Blog title."""
+    t = (base_title or "").strip()
+    if not t or not series_prefix:
+        return t
+    if "噗噗聊聊" in detected_series_name or "噗噗聊聊" in series_prefix:
+        if t.startswith("噗噗聊聊"):
+            return t
+        ep_raw = (ep_override or "").strip()
+        if not ep_raw:
+            m = re.search(r"EP\s*(\d+)", stem, re.I)
+            ep_raw = f"EP{m.group(1)}" if m else ""
+        elif ep_raw.isdigit():
+            ep_raw = f"EP{ep_raw}"
+        elif not ep_raw.upper().startswith("EP"):
+            ep_raw = f"EP{ep_raw}"
+        else:
+            ep_raw = ep_raw.upper()
+        prefix = f"噗噗聊聊 {ep_raw} " if ep_raw else "噗噗聊聊 "
+        return f"{prefix}{t}"
+    if t.startswith(series_prefix):
+        return t
+    return f"{series_prefix}{t}"
+
+
 def run_stage1(
     stem: str,
     raw_data: dict,
@@ -642,7 +673,10 @@ def run_stage2(
                 pass
         merged_labels = list(dict.fromkeys(base_tags + (seo_data.get("labels") or [])))
         seo_data["labels"] = merged_labels
-        final_post_title = best_title if best_title and best_title != stem else (seo_data.get("post_title") or best_title)
+        raw_blog_t = best_title if best_title and best_title != stem else (seo_data.get("post_title") or best_title)
+        final_post_title = _format_blog_post_title(
+            raw_blog_t, series_prefix, detected_series_name, stem, cfg.get("ep_number", "")
+        )
 
         yt_iframe_html = (
             f'<iframe src="https://www.youtube.com/embed/{job_yt_id}" style="width: 100%; aspect-ratio: 16/9;" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="allowfullscreen"></iframe>\n\n'
@@ -796,6 +830,7 @@ def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
         info = series_cfg[series_key]
         cta_html = info["cta_html"]
         base_tags = list(info["base_tags"])
+        series_prefix = info.get("series_prefix", "")
         detected_series_name = info["series_name"]
     else:
         cta_html = (agy_creative.get("custom_cta_html") or "").strip() or (
@@ -803,12 +838,16 @@ def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
             '<p>歡迎追蹤 <a href="https://bit.ly/aliangblog" rel="noopener noreferrer" target="_blank">ㄚ亮笑長練功坊 Blog</a>，一起探索更多教育與 AI 實戰應用！</p>'
         )
         base_tags = list(agy_creative.get("custom_tags") or ["ㄚ亮笑長練功坊", "數位教學"])
+        series_prefix = ""
         detected_series_name = agy_creative.get("detected_series") or "智慧量身 CTA"
 
     seo_data = dict(agy_creative.get("seo_data") or {})
     merged_labels = list(dict.fromkeys(base_tags + (seo_data.get("labels") or [])))
     seo_data["labels"] = merged_labels
-    final_post_title = (agy_creative.get("blog_title") or best_title).strip()
+    raw_blog_t = (agy_creative.get("blog_title") or best_title).strip()
+    final_post_title = _format_blog_post_title(
+        raw_blog_t, series_prefix, detected_series_name, stem, cfg.get("ep_number", "")
+    )
 
     body_html = (agy_creative.get("body_html") or "").strip()
     blog_html_final = ""
