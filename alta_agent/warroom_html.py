@@ -51,10 +51,13 @@ def build_copy_btn_html(text_to_copy: str, label: str = "📋 一鍵複製", bg:
 
 
 def _extract_reels_overlay_text(card_txt: str) -> str:
-    """Extract on-image text from a Reels card's [文字與排版] section."""
+    """Extract on-image text from a Reels card's [文字與排版] / 【圖片文字與排版】 section."""
     if not card_txt:
         return ""
-    sec_match = re.search(r"\[文字與排版\]([\s\S]*?)(?:\n\[[^\]]+\]|$)", card_txt)
+    sec_match = re.search(
+        r"(?:\[文字與排版\]|【圖片文字與排版】)([\s\S]*?)(?:\n(?:\[[^\]]+\]|【[^】]+】)|$)",
+        card_txt,
+    )
     section = sec_match.group(1).strip() if sec_match else card_txt
     quoted = re.findall(r"[「『\"]([^」』\"]+)[」』\"]", section)
     if quoted:
