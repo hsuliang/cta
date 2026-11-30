@@ -43,12 +43,14 @@ description: ㄚ亮笑長個人影音轉錄與全媒體創作 Agent。當使用�
 3. **執行第一階段**：
    - **軌道 1（預設）**：執行 `run.py "<source>" --stage 1 [參數]`，完成後列出 `STAGE1_TITLES_JSON` 的 9 組標題。
    - **軌道 2（`用 AGY 創作`）**：執行 `run.py "<source>" --stage 1 --no-titles [參數]`，完成後由 **Agent 親自讀取 `{作品名稱}.txt`**，嚴格依 [titles.txt](file:///Users/aliang/Github/ALTA%20notebooks/alta_agent/prompts/titles.txt) 規範產出 9 組精簡去人名標題。
-   - **參考相片防呆詢問**：若使用者尚未提供 `--speaker-ref`，於列出 9 組標題時一併詢問：「這集主角（講師／來賓）在 ChatGPT 的參考相片 `@代號` 是什麼？（例如 `@A-liang` 或來賓代號；若無照片請回『無照片』，配角固定為 `@BO` 啵亮）」。
+   - **參考相片與 YT 網址防呆詢問**：列出 9 組標題時，若使用者尚未提供以下兩項，請**一併詢問**：
+     1. **主角參考相片 `@代號`**：「這集主角（講師／來賓）在 ChatGPT 的參考相片 `@代號` 是什麼？（例如 `@A-liang` 或來賓代號；若無照片請回『無照片』或指定 `image1`，配角固定為 `@BO` 啵亮）」
+     2. **嵌入 Blog 的 YouTube 網址**：「是否有 **YouTube 影片網址** 要嵌入 Blog 文章頂部？（若沒有或尚未上傳請回『無』）」
 
 4. **執行第二階段與交付**：
-   - **軌道 1**：執行 `run.py "<out_dir>" --stage 2 --title "<定案標題>" --speaker-ref "<@代號或無>" [相同覆寫參數]`。
+   - **軌道 1**：執行 `run.py "<out_dir>" --stage 2 --title "<定案標題>" --speaker-ref "<@代號或無>" [--yt-url "<YT網址>"] [相同覆寫參數]`。
    - **軌道 2（`用 AGY 創作`）**：
      1. Agent 親自讀取 `{作品名稱}.txt`、`_meta/stage1_state.json` 的帶時間碼字幕，以及 `alta_agent/prompts/` 下的 `yt_desc.txt`、`blog.txt`、`social.txt`、`visual.txt`、`series_cta.json`。
-     2. 依規則撰寫完整創作內容並寫入 `{out_dir}/_meta/agy_creative.json`（含 `best_title`、`series_key`、`custom_cta_html`、`titles_only_raw`、`yt_desc_plain`、`yt_chapters_plain`、`blog_title`、`body_html`、`seo_data`、`social_md`、`visual_md`）。
-     3. 執行 `run.py "<out_dir>" --stage assemble [參數]` 自動組裝戰情室 HTML 並推送 Blogger 草稿！
+     2. 依規則撰寫完整創作內容並寫入 `{out_dir}/_meta/agy_creative.json`（含 `best_title`、`series_key`、`custom_cta_html`、**完整 9 組標題 `titles_only_raw`**、`yt_desc_plain`、`yt_chapters_plain`、`blog_title`、`body_html`、`seo_data`、`social_md`、`visual_md`）。
+     3. 執行 `run.py "<out_dir>" --stage assemble [--yt-url "<YT網址>"] [參數]` 自動組裝戰情室 HTML 並推送 Blogger 草稿！
    - 讀取 `SUMMARY_JSON`，回報黃金三檔連結與 Blogger 推送狀態；若有指定 `achieve/` 檔名，複製戰情室至 `/Users/aliang/Github/ALTA notebooks/achieve/` 並（經使用者確認或要求時）推上 GitHub。
