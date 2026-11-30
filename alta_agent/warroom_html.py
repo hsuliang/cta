@@ -73,6 +73,7 @@ def _extract_reels_overlay_text(card_txt: str) -> str:
     )
     if leg_match:
         block = leg_match.group(1)
+        block = re.sub(r"[（(][^）)]*[）)]", "", block)
         block = re.sub(r"(?:主標與副標：|主標：|副標：|重點最多\s*\d+\s*點：|CTA：\s*無|CTA：|\b\d+\.\s*)", "", block)
         return block.strip()
 
