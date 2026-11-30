@@ -21,6 +21,8 @@
   "blog_length": "約 1500 字（深度完整專欄）",
   "blog_h2_style": "雙段式痛點／亮點標題（預設）",
   "blog_include_summary_table": true,
+  "blogger_enabled": true,
+  "blogger_draft": true,
   "social_hook_style": "自動選擇最適鉤子",
   "speaker_ref": "",
   "mascot_ref": "@BO",

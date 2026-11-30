@@ -4,6 +4,8 @@ __pycache__/
 .venv/
 alta_agent/.venv/
 alta_agent/.env
+alta_agent/.blogger_auth.json
+alta_agent/*client_secret*.json
 alta_agent/work/
 00_待處理素材/
 *.media

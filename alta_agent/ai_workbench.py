@@ -9,6 +9,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from blogger_client import push_or_update_post_to_blogger
 from subtitles import build_outputs_from_cues, clean_text_deterministic
 from warroom_html import build_all_in_one_warroom_html, strip_md_to_plain
 
@@ -746,6 +747,16 @@ def run_stage2(
     warroom_path = out_dir / f"{stem}_全媒體創作戰情室.html"
     warroom_path.write_text(warroom_html, encoding="utf-8")
 
+    blogger_result = None
+    if blog_html_final and cfg.get("blogger_enabled", True):
+        blogger_result = push_or_update_post_to_blogger(
+            meta_dir=meta_dir,
+            post_title=final_post_title,
+            post_html=blog_html_final,
+            post_labels=seo_data.get("labels") or [],
+            is_draft=bool(cfg.get("blogger_draft", True)),
+        )
+
     print(f"🎉 全媒體創作完成！黃金三檔已儲存至：{out_dir}", flush=True)
     return {
         "stem": stem,
@@ -755,7 +766,110 @@ def run_stage2(
         "srt_path": stage1_state["srt_path"],
         "txt_path": stage1_state["txt_path"],
         "warroom_path": str(warroom_path),
+        "blogger_post": blogger_result,
         "changed_count": stage1_state["changed_count"],
         "proofread_model": stage1_state["proofread_model"],
         "creative_model": used_creative_model,
+    }
+
+
+def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
+    """Track 2: Assemble warroom HTML & push Blogger draft from AGY-authored creative JSON."""
+    stem = stage1_state["stem"]
+    out_dir = Path(stage1_state["out_dir"])
+    meta_dir = out_dir / "_meta"
+    meta_dir.mkdir(parents=True, exist_ok=True)
+
+    readable_full_txt = stage1_state["readable_full_txt"]
+    srt_text = stage1_state["srt_text"]
+    job_yt_id = stage1_state.get("youtube_id") or ""
+    if cfg.get("blog_youtube_url"):
+        m_yt = re.search(r"(?:v=|youtu\.be/|/embed/)([A-Za-z0-9_-]{11})", cfg["blog_youtube_url"])
+        if m_yt:
+            job_yt_id = m_yt.group(1)
+
+    best_title = (agy_creative.get("best_title") or stem).strip()
+    series_key = (agy_creative.get("series_key") or "").strip()
+    series_cfg = json.loads(_load_prompt("series_cta.json"))
+
+    if series_key in series_cfg:
+        info = series_cfg[series_key]
+        cta_html = info["cta_html"]
+        base_tags = list(info["base_tags"])
+        detected_series_name = info["series_name"]
+    else:
+        cta_html = (agy_creative.get("custom_cta_html") or "").strip() or (
+            '<h2>📌 喜歡今天的分享嗎？</h2>\n'
+            '<p>歡迎追蹤 <a href="https://bit.ly/aliangblog" rel="noopener noreferrer" target="_blank">ㄚ亮笑長練功坊 Blog</a>，一起探索更多教育與 AI 實戰應用！</p>'
+        )
+        base_tags = list(agy_creative.get("custom_tags") or ["ㄚ亮笑長練功坊", "數位教學"])
+        detected_series_name = agy_creative.get("detected_series") or "智慧量身 CTA"
+
+    seo_data = dict(agy_creative.get("seo_data") or {})
+    merged_labels = list(dict.fromkeys(base_tags + (seo_data.get("labels") or [])))
+    seo_data["labels"] = merged_labels
+    final_post_title = (agy_creative.get("blog_title") or best_title).strip()
+
+    body_html = (agy_creative.get("body_html") or "").strip()
+    blog_html_final = ""
+    if body_html:
+        yt_iframe_html = (
+            f'<iframe src="https://www.youtube.com/embed/{job_yt_id}" style="width: 100%; aspect-ratio: 16/9;" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="allowfullscreen"></iframe>\n\n'
+            if job_yt_id
+            else ""
+        )
+        blog_html_final = f"{yt_iframe_html}{body_html}\n<hr>\n{cta_html}\n"
+        (meta_dir / "blog_post.html").write_text(blog_html_final, encoding="utf-8")
+        (meta_dir / "blog_seo_meta.json").write_text(
+            json.dumps({"post_title": final_post_title, "labels": merged_labels, "seo_data": seo_data}, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+    yt_desc_plain = strip_md_to_plain(agy_creative.get("yt_desc_plain") or "")
+    yt_chapters_plain = (agy_creative.get("yt_chapters_plain") or "").strip()
+    titles_only_raw = strip_md_to_plain(agy_creative.get("titles_only_raw") or "")
+    titles_and_chapters_md = (
+        f"[TITLES_START]\n{titles_only_raw}\n[TITLES_END]\n\n"
+        f"[YT_DESC_START]\n{yt_desc_plain}\n[YT_DESC_END]"
+    )
+
+    warroom_html = build_all_in_one_warroom_html(
+        stem=stem,
+        readable_txt=readable_full_txt,
+        srt_txt=srt_text,
+        mod_b_raw=titles_and_chapters_md,
+        yt_desc_plain=yt_desc_plain,
+        yt_chapters_plain=yt_chapters_plain,
+        blog_title=final_post_title,
+        blog_html=blog_html_final,
+        seo_data=seo_data,
+        social_raw=agy_creative.get("social_md") or "",
+        visual_raw=agy_creative.get("visual_md") or "",
+    )
+    warroom_path = out_dir / f"{stem}_全媒體創作戰情室.html"
+    warroom_path.write_text(warroom_html, encoding="utf-8")
+
+    blogger_result = None
+    if blog_html_final and cfg.get("blogger_enabled", True):
+        blogger_result = push_or_update_post_to_blogger(
+            meta_dir=meta_dir,
+            post_title=final_post_title,
+            post_html=blog_html_final,
+            post_labels=merged_labels,
+            is_draft=bool(cfg.get("blogger_draft", True)),
+        )
+
+    print(f"🎉 [軌道 2：AGY 直寫創作] 組裝完成！黃金三檔已儲存至：{out_dir}", flush=True)
+    return {
+        "stem": stem,
+        "best_title": best_title,
+        "detected_series": detected_series_name,
+        "out_dir": str(out_dir),
+        "srt_path": stage1_state["srt_path"],
+        "txt_path": stage1_state["txt_path"],
+        "warroom_path": str(warroom_path),
+        "blogger_post": blogger_result,
+        "changed_count": stage1_state["changed_count"],
+        "proofread_model": stage1_state["proofread_model"],
+        "creative_model": "AGY (Gemini 4 Hydrogen)",
     }

@@ -14,7 +14,7 @@ AGENT_DIR = Path(__file__).resolve().parent
 if str(AGENT_DIR) not in sys.path:
     sys.path.insert(0, str(AGENT_DIR))
 
-from ai_workbench import run_stage1, run_stage2
+from ai_workbench import run_assemble, run_stage1, run_stage2
 from asr_mlx import download_youtube_audio, extract_youtube_id, sanitize_stem, transcribe_with_mlx
 from subtitles import parse_existing_text_or_srt
 
@@ -58,7 +58,7 @@ def main() -> int:
         description="ALTA 個人轉錄與全媒體創作 Agent (M4 Pro MLX-Whisper + Gemini)"
     )
     parser.add_argument("source", help="本機影音檔、YouTube 網址、現成文稿，或 stage2 作品資料夾")
-    parser.add_argument("--stage", choices=["1", "2", "all"], default="all", help="執行階段：1=產出SRT/TXT與9組標題；2=依選定標題產戰情室；all=全自動一次完成")
+    parser.add_argument("--stage", choices=["1", "2", "all", "assemble"], default="all", help="執行階段：1=產出SRT/TXT與9組標題；2=依選定標題產戰情室；assemble=軌道2由AGY直寫組裝；all=全自動一次完成")
     parser.add_argument("--stem", default="", help="自訂輸出作品名稱（預設自動取檔名或 YT 標題）")
     parser.add_argument("--out", default="", help="自訂輸出根目錄（覆寫 config.json）")
 
@@ -91,6 +91,8 @@ def main() -> int:
     parser.add_argument("--length", default="", help="文章字數深度（如：約 1500 字 / 約 1200 字 / 約 800 字）")
     parser.add_argument("--h2-style", default="", help="段落 H2 標題風格（雙段式 / 疑問句 / Emoji）")
     parser.add_argument("--no-summary-table", action="store_true", help="不加入文末重點回顧表格")
+    parser.add_argument("--no-blogger", action="store_true", help="停用自動推送 Google Blogger 草稿")
+    parser.add_argument("--blogger-publish", action="store_true", help="直接公開發布至 Google Blogger（預設為草稿）")
 
     # Social & Visual options
     parser.add_argument("--hook-style", default="", help="社群貼文開頭鉤子風格（自動 / 犀利提問 / 痛點共鳴 / 真實故事）")
@@ -147,6 +149,10 @@ def main() -> int:
         cfg["blog_h2_style"] = args.h2_style
     if args.no_summary_table:
         cfg["blog_include_summary_table"] = False
+    if args.no_blogger:
+        cfg["blogger_enabled"] = False
+    if args.blogger_publish:
+        cfg["blogger_draft"] = False
     if args.hook_style:
         cfg["social_hook_style"] = args.hook_style
     if args.speaker_ref:
@@ -168,6 +174,23 @@ def main() -> int:
 
     out_root = Path(args.out or cfg["output_dir"]).expanduser()
     src_str = args.source.strip()
+
+    # Track 2: Assemble from AGY-authored creative JSON
+    if args.stage == "assemble":
+        state_file = resolve_stage1_state(src_str, out_root, args.stem)
+        if not state_file:
+            print(f"❌ 找不到第一階段暫存檔 (stage1_state.json)：{src_str}", file=sys.stderr)
+            return 1
+        stage1_state = json.loads(state_file.read_text(encoding="utf-8"))
+        creative_file = state_file.parent / "agy_creative.json"
+        if not creative_file.is_file():
+            print(f"❌ 找不到 AGY 創作檔 (agy_creative.json)：{creative_file}", file=sys.stderr)
+            return 1
+        agy_creative = json.loads(creative_file.read_text(encoding="utf-8"))
+        summary = run_assemble(stage1_state=stage1_state, agy_creative=agy_creative, cfg=cfg)
+        print("\n=== SUMMARY_JSON ===")
+        print(json.dumps(summary, ensure_ascii=False, indent=2))
+        return 0
 
     # Stage 2 shortcut
     if args.stage == "2":
