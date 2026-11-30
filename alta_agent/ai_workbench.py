@@ -832,6 +832,7 @@ def run_stage2(
         seo_data=seo_data,
         social_raw=social_md,
         visual_raw=visual_md,
+        out_dir=str(out_dir),
     )
     warroom_path = out_dir / f"{stem}_全媒體創作戰情室.html"
     warroom_path.write_text(warroom_html, encoding="utf-8")
@@ -995,6 +996,7 @@ def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
         seo_data=seo_data,
         social_raw=social_md_final,
         visual_raw=agy_creative.get("visual_md") or "",
+        out_dir=str(out_dir),
     )
     warroom_path = out_dir / f"{stem}_全媒體創作戰情室.html"
     warroom_path.write_text(warroom_html, encoding="utf-8")

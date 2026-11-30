@@ -73,7 +73,11 @@ def _calc_reels_duration(char_count: int) -> float:
     return max(2.5, min(8.5, rounded))
 
 
-def _build_reels_ffmpeg_section(reels_cards: list[tuple[int, str, str]]) -> str:
+def _build_reels_ffmpeg_section(
+    reels_cards: list[tuple[int, str, str]],
+    stem: str = "",
+    out_dir: str = "",
+) -> str:
     """Build Section 6: Antigravity FFmpeg Reels editing prompts with auto-calculated durations."""
     active = [(idx, lbl, txt) for idx, lbl, txt in reels_cards if txt]
     if not active:
@@ -111,9 +115,17 @@ def _build_reels_ffmpeg_section(reels_cards: list[tuple[int, str, str]]) -> str:
         trans_lines.append(f"   - 第 {timings[i][0]} 張 切到 第 {timings[i + 1][0]} 張：使用 {code}（{desc}）")
     trans_block = "\n".join(trans_lines)
 
+    target_folder = out_dir.strip() if out_dir else "目前資料夾"
+    output_mp4 = f"{stem}_Reels.mp4" if stem else "output_reels.mp4"
+
     common_header = (
-        f"請自動掃描目前資料夾中的所有圖片檔（支援 .png、.jpg、.jpeg、.webp），依照檔名中的數字順序由小到大排列"
-        f"（共 {len(timings)} 張 9:16 圖卡），並依下列各自指定的停留秒數，合成為一支無音軌的 IG Reels 直式影片（output_reels.mp4）。\n\n"
+        f"請前往以下資料夾：\n"
+        f"{target_folder}\n\n"
+        f"掃描其中的圖片檔（支援 .png、.jpg、.jpeg、.webp），僅挑選「直式 9:16 比例（高度 > 寬度）」且檔名符合"
+        f"「數字開頭（如 1_封面.png、02.jpg）」或「名稱-數字（如 XXX-1.png～XXX-5.png）」的 {len(timings)} 張 Reels 圖卡，"
+        f"依檔名中的序號數字由小到大排列，並依下列各自指定的停留秒數，合成為一支無音軌的 IG Reels 直式影片，"
+        f"直接輸出儲存在同一個資料夾內，檔名為：\n"
+        f"{output_mp4}\n\n"
         f"各張圖片的指定停留秒數如下（依圖面字數公式精算，請依序精準設定）：\n"
         f"{dur_lines}\n\n"
         f"嚴格執行規格：\n"
@@ -155,7 +167,7 @@ def _build_reels_ffmpeg_section(reels_cards: list[tuple[int, str, str]]) -> str:
     return (
         '<div id="sec-reels-edit" style="background:#ffffff; border:1px solid #cfd8dc; border-top:4px solid #e65100; border-radius:12px; padding:18px 20px; margin-bottom:18px; box-shadow:0 2px 8px rgba(0,0,0,0.04);">'
         '<h2 style="margin:0 0 8px 0; font-size:18px; color:#bf360c;">🎬 六、Reels 圖卡轉影片：Antigravity FFmpeg 剪輯提示詞（依字數自動精算秒數）</h2>'
-        '<div style="font-size:12.5px; color:#5d4037; margin-bottom:10px;">將生好的 9:16 圖卡依數字順序命名（如 <code>1_封面.png</code>、<code>2_痛點.png</code>…）放入資料夾後，複製下方任一指令貼給 Antigravity 即可自動合成 <code>output_reels.mp4</code>。</div>'
+        f'<div style="font-size:12.5px; color:#5d4037; margin-bottom:10px;">將生好的 9:16 圖卡依數字開頭或 <code>XXX-1</code> 命名放入本集產出資料夾後，複製下方任一指令貼給 Antigravity，即可自動合成 <code>{html_escape(output_mp4)}</code> 並存回同一資料夾。</div>'
         f'<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:12px;">{summary_chips}'
         f'<span style="background:#fbe9e7; color:#bf360c; border:1px solid #ffab91; padding:3px 10px; border-radius:99px; font-size:12px; font-weight:bold;">⏱️ 預估總片長：約 {total_est:.1f} 秒</span></div>'
         + cards_html
@@ -175,6 +187,7 @@ def build_all_in_one_warroom_html(
     seo_data: dict | None = None,
     social_raw: str = "",
     visual_raw: str = "",
+    out_dir: str = "",
 ) -> str:
     """Build standalone interactive one-page warroom HTML with one-click copy buttons."""
     seo_data = seo_data or {}
@@ -365,7 +378,7 @@ def build_all_in_one_warroom_html(
             + "</div>"
         )
 
-    reels_ffmpeg_html = _build_reels_ffmpeg_section(reels_cards)
+    reels_ffmpeg_html = _build_reels_ffmpeg_section(reels_cards, stem=stem, out_dir=out_dir)
     if reels_ffmpeg_html:
         sections_html.append(reels_ffmpeg_html)
 
