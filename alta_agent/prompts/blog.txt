@@ -11,8 +11,8 @@
      內含 `<b>📌 本集 30 秒精華導讀</b>`、3 點核心收穫條列（`<ul><li>...</li></ul>`）{chapters_intro_clause}，最後關閉 `</div>`。
    - **段落標題 (`<h2>`) 與分隔線 (`<hr>`)**：全篇規劃 4~6 個 `<h2>` 主題段落，{h2_rule} 每個 `<h2>` 區塊之間請加上 `<hr>`。
    - **高易讀短段落 (`<p>`)**：為解決 Blogger 預設淺灰字視覺疲勞，每個 `<p style="color:#263238; font-size:16px; line-height:1.85; margin:14px 0;">` 嚴格控制在 **120~160 字以內**（長段落請自然拆分為 2~3 個 `<p>`），並將核心關鍵字以 `<strong>` 加粗。
-   - **💬 核心金句引言框 (`<blockquote>`)**：請在文中挑選 2 處最打動人心的金句，使用以下樣式呈現：
-     `<blockquote style="background:#fff8e1; border-left:5px solid #ffb300; padding:14px 18px; margin:18px 0; border-radius:6px; color:#4e342e; font-size:16px; font-weight:500;">💬 「金句內容...」</blockquote>`
+   - **💬 核心金句引言框 (`<blockquote>`)**：請在文中挑選 2 處最打動人心的金句，使用以下樣式呈現（務必加上 `text-align:left;` 齊左對齊，避免 Blogger 佈景主題預設置中）：
+     `<blockquote style="background:#fff8e1; border-left:5px solid #ffb300; padding:14px 18px; margin:18px 0; border-radius:6px; color:#4e342e; font-size:16px; font-weight:500; text-align:left; font-style:normal;">💬 「金句內容...」</blockquote>`
    - **實戰步驟微清單 (`<ul><li>`)**：當講到具體階段、步驟或多項技巧時，請在故事敘事後搭配清爽的 `<ul style="color:#263238; font-size:16px; line-height:1.8;"><li><strong>階段名稱</strong>：說明...</li></ul>`。
    - **文末重點回顧表格**：{table_rule}
 
