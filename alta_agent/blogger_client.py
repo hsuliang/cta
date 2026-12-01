@@ -3,11 +3,24 @@
 from __future__ import annotations
 
 import json
+import socket
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+# Prefer IPv4 when connecting to Google APIs to avoid macOS IPv6 timeout delays
+_ORIG_GETADDRINFO = socket.getaddrinfo
+
+
+def _ipv4_preferred_getaddrinfo(*args, **kwargs):
+    res = _ORIG_GETADDRINFO(*args, **kwargs)
+    ipv4 = [r for r in res if r[0] == socket.AF_INET]
+    return ipv4 or res
+
+
+socket.getaddrinfo = _ipv4_preferred_getaddrinfo
 
 AGENT_DIR = Path(__file__).resolve().parent
 AUTH_FILE = AGENT_DIR / ".blogger_auth.json"
