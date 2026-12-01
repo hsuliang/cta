@@ -1,7 +1,27 @@
 {
-  "generated_at": "2026-11-30 13:22 UTC",
+  "generated_at": "2026-12-01 08:02 UTC",
   "count": 10,
   "items": [
+    {
+      "id": "EP190",
+      "file": "EP190.html",
+      "title": "噗噗聊聊 EP190 菜英文竟拿下 Google 認證大滿貫！：十年磨一劍，打造 Google 認證學校",
+      "source_name": "1107-4 賴松禧_Final1",
+      "description": "自嘲英文停留在高中的彰化僑信國小賴松禧組長，如何靠關鍵字與微笑拿下 Google 個人大滿貫、爭取 80 萬載具贊助與自建乙太網路，並用 Gemini Notebook 減壓行政，歷經十年取得 Google 認證學校！",
+      "labels": [
+        "噗噗聊聊",
+        "教育現場",
+        "數位教學",
+        "Google認證學校",
+        "資訊組長",
+        "教育科技",
+        "行政減壓",
+        "GeminiNotebook"
+      ],
+      "series": "噗噗聊聊 Podcast",
+      "size_kb": 304.4,
+      "updated": "2026-12-01"
+    },
     {
       "id": "EP202611-4",
       "file": "EP202611-4.html",
@@ -40,26 +60,6 @@
       ],
       "series": "噗噗聊聊 Podcast",
       "size_kb": 331.0,
-      "updated": "2026-11-30"
-    },
-    {
-      "id": "EP190",
-      "file": "EP190.html",
-      "title": "菜英文竟拿下 Google 認證大滿貫！：十年磨一劍，打造 Google 認證學校",
-      "source_name": "1107-4 賴松禧_Final1",
-      "description": "「菜英文」也能征服純英文 Google 認證大滿貫？彰化縣僑信國小資訊組長賴松禧在《噗噗聊聊》分享十年磨一劍的奇幻之旅！從排隊搶 Gmail、成立彰化 GEG、勇闖新加坡成為 Innovator，到運用 Gemini Notebook 解決行政痛點，成功打造 Google 認證學校。",
-      "labels": [
-        "噗噗聊聊",
-        "教育現場",
-        "數位教學",
-        "賴松禧",
-        "Google認證學校",
-        "Chromebook",
-        "Gemini Notebook",
-        "教育科技"
-      ],
-      "series": "噗噗聊聊 Podcast",
-      "size_kb": 328.7,
       "updated": "2026-11-30"
     },
     {
