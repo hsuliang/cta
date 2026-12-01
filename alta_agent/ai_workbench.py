@@ -704,6 +704,7 @@ def run_stage2(
             else blog_raw_resp.split("[SEO_JSON_START]")[0].replace("[BLOG_HTML_START]", "").strip()
         )
         body_html = re.sub(r"^```html\s*|\s*```$", "", body_html, flags=re.I).strip()
+        body_html = _normalize_blog_blockquotes(body_html)
 
         seo_data = {
             "post_title": f"{series_prefix}{best_title}" if (series_prefix and series_prefix not in best_title) else best_title,
@@ -863,10 +864,35 @@ def run_stage2(
     }
 
 
+def _normalize_blog_blockquotes(html_str: str) -> str:
+    """Force all <blockquote> elements to be left-aligned, non-italic, and bold."""
+    if not html_str:
+        return html_str
+    default_bq_style = (
+        "background:#fff8e1; border-left:5px solid #ffb300; padding:14px 18px; margin:18px 0; "
+        "border-radius:6px; color:#4e342e; font-size:16px; font-weight:bold; text-align:left; font-style:normal;"
+    )
+
+    def _fix_tag(m: re.Match) -> str:
+        attrs = m.group(1) or ""
+        sm = re.search(r'style=(["\'])(.*?)\1', attrs, flags=re.I | re.S)
+        if sm:
+            style_val = sm.group(2)
+            style_val = re.sub(r"\b(?:text-align|font-style|font-weight)\s*:[^;]+;?", "", style_val, flags=re.I).strip()
+            if style_val and not style_val.endswith(";"):
+                style_val += ";"
+            new_style = f"{style_val} font-weight:bold; text-align:left; font-style:normal;".strip()
+            new_attrs = attrs[:sm.start(2)] + new_style + attrs[sm.end(2):]
+            return f"<blockquote{new_attrs}>"
+        return f'<blockquote{attrs} style="{default_bq_style}">'
+
+    return re.sub(r"<blockquote([^>]*)>", _fix_tag, html_str, flags=re.I)
+
+
 def _validate_agy_creative(agy_creative: dict) -> None:
     """Enforce Track 1 quality & tag parity on Track 2 agy_creative.json before assembling."""
     errors = []
-    body_html = (agy_creative.get("body_html") or "").strip()
+    body_html = _normalize_blog_blockquotes((agy_creative.get("body_html") or "").strip())
     if not body_html:
         errors.append("缺少 body_html（Blog 正文）")
     else:
@@ -956,7 +982,7 @@ def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
         raw_blog_t, series_prefix, detected_series_name, stem, cfg.get("ep_number", "")
     )
 
-    body_html = (agy_creative.get("body_html") or "").strip()
+    body_html = _normalize_blog_blockquotes((agy_creative.get("body_html") or "").strip())
     blog_html_final = ""
     if body_html:
         yt_iframe_html = (
