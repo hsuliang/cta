@@ -17,10 +17,10 @@ description: ㄚ亮笑長個人影音轉錄與全媒體創作 Agent。當使用�
 
 ## 雙軌創作模式切換
 
-* **軌道 1（預設 — Gemini API 兩段式）**：
-  字幕校對用 `gemini-3.5-flash-lite`，深度創作由 `run.py` 呼叫 `gemini-4-hydrogen` API 完成。
-* **軌道 2（`用 AGY 創作` — AGY 親自直寫）**：
-  當使用者說「**用 AGY 創作**」時，只用 `run.py --stage 1 --no-titles` 跑完語音辨識、字幕校對與順稿（不消耗 `gemini-4-hydrogen` API 額度），後續由 **AGY 對話中的 Agent 親自讀順稿撰寫所有內容**，再透過 `run.py --stage assemble` 自動打包戰情室並推送 Blogger 草稿！
+* **軌道 2（預設 — `用 AGY 創作` / AGY 親自直寫）**：
+  預設一律走軌道 2！只用 `run.py --stage 1 --no-titles` 跑完語音辨識、字幕校對與順稿（不消耗 `gemini-4-hydrogen` API 額度、也不用等待外部長時 API 回應），後續由 **AGY 對話中的 Agent 親自讀順稿撰寫 9 組標題與所有全媒體內容**，再透過 `run.py --stage assemble` 自動打包戰情室並推送 Blogger 草稿。
+* **軌道 1（指定時才使用 — Gemini API 兩段式）**：
+  僅當使用者明確要求「用軌道 1」或「用 Gemini API 創作」時，才由 `run.py` 呼叫 `gemini-4-hydrogen` API 完成標題與創作。
 
 ---
 
