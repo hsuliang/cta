@@ -37,7 +37,7 @@ description: ㄚ亮笑長個人影音轉錄與全媒體創作 Agent。當使用�
      - 模型與頻率：`--proofread-model`、`--creative-model`、`--api-interval`、`--model`
      - 模組開關：`--only-srt`、`--no-proofread`、`--no-smart-punct`、`--keep-fillers`、`--no-titles`、`--no-blog`、`--no-social`、`--no-visual`
      - Blog 與 Blogger：`--series`、`--cta`、`--yt-url`、`--pov`、`--length`、`--h2-style`、`--no-summary-table`、`--no-blogger`、`--blogger-publish`
-     - 社群與視覺：`--hook-style`、`--speaker-ref`（主角 `@代號` 或 `無`）、`--mascot-ref`（預設 `@BO`）、`--logo-ref`（預設噗噗聊聊 `@logo-1`、居久屋 `@logo-2`）、`--no-logo`、`--visual-style`
+     - 社群與視覺：`--hook-style`、`--speaker-ref`（主角 `@代號` 或 `無`）、`--mascot-ref`（預設 `@BO`）、`--logo-ref`（預設不加 Logo；僅使用者明確指定時才加入，如 `@logo-1`、`@logo-2`）、`--no-logo`、`--visual-style`
      - 專有名詞：`--terms "詞1,詞2"`
 
 3. **執行第一階段**：
@@ -57,4 +57,8 @@ description: ㄚ亮笑長個人影音轉錄與全媒體創作 Agent。當使用�
         - **社群與視覺（依 `social.txt` / `visual.txt`）**：須完整使用 `[FB_POST_START]`、`[IG_POST_START]`、`[LINE_POST_START]`，以及 `[CAROUSEL_1_START]..[CAROUSEL_4_END]`、`[REELS_1_START]..[REELS_5_END]`、`[REELS_CAPTION_START]`、`[INFOGRAPHIC_ZH_START]`、`[INFOGRAPHIC_EN_START]`、`[YT_THUMB_START]` 拆卡標籤，確保每張卡片都有獨立複製鈕；**所有生圖提示詞預設一律不加 Logo（不含 `@logo-1` / `@logo-2` / 任何浮水印，除非使用者明確指定）**；**所有視覺圖卡與 YT 封面主角一律是該集「講師／來賓」（未指定 `@代號` 時寫 `image1`＋該來賓身分特徵，不可誤寫成主持人），`@BO` 固定為在旁陪伴或協助的配角**；`REELS_1`～`REELS_5` 引號內的圖面文字須精簡（第1張 8–15字、第2張 18–25字、第3–4張 25–35字、第5張 12–20字，且第5張必含邀請看留言的 CTA 如 `「詳情請見留言處」`，醒目但尺寸適中不過大），讓戰情室第 6 區自動算出的 Reels 總片長落在 22–26 秒黃金區間。
      3. 將完整創作內容寫入 `{out_dir}/_meta/agy_creative.json`（含 `best_title`、`series_key`、`custom_cta_html`、**完整 9 組標題 `titles_only_raw`**、`yt_desc_plain`、`yt_chapters_plain`、`blog_title`、`body_html`、`seo_data`、`social_md`、`visual_md`）。
      4. 執行 `run.py "<out_dir>" --stage assemble [--yt-url "<YT網址>"] [參數]`（內建 `_validate_agy_creative` 防呆驗證，通過後自動組裝戰情室 HTML 並推送 Blogger 草稿）。
-   - 讀取 `SUMMARY_JSON`，回報黃金三檔連結與 Blogger 推送狀態；若有指定 `achieve/` 檔名，複製戰情室至 `/Users/aliang/Github/ALTA notebooks/achieve/` 並（經使用者確認或要求時）推上 GitHub。
+   - **結案強制檢查與 `achieve/` 歸檔流程**（全部完成後才執行）：
+     1. 讀取 `SUMMARY_JSON`，回報黃金三檔連結，並**明確檢查且回報 Google Blogger 草稿推送狀態**（成功與草稿連結，或失敗原因；除非使用者明確指定 `--no-blogger`，否則絕不可默默略過）。
+     2. 每次產出戰情室完成，**預設一律要將戰情室 HTML 複製進 `/Users/aliang/Github/ALTA notebooks/achieve/`**：
+        - 若使用者在過程中**已指定 `achieve/` 檔名**（例如 `EP192`），直接複製為 `achieve/{檔名}.html` 並執行 `git add` / `git commit` / `git push` **直接推上 GitHub**。
+        - 若使用者**尚未指定檔名**，在全部做完後的結尾回報時主動詢問：「請問這份戰情室要存進 `achieve/` 的檔名是什麼（例如 `EPXXXX`）？等您提供檔名並回覆 OK 後，我再幫您複製並推上 GitHub。」待使用者回覆檔名與 OK 後再複製並推送。
