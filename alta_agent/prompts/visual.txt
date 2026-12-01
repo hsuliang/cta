@@ -123,4 +123,4 @@ CTA：
 3. 在 `[REELS_CAPTION_START] ... [REELS_CAPTION_END]` 標籤內，輸出【Reels 短影音上架文案】（90~110 字吸睛短文案 ＋ Hashtags）。
 4. 在 `[INFOGRAPHIC_ZH_START] ... [INFOGRAPHIC_ZH_END]` 標籤內，輸出最適資訊圖表型態推薦說明 ＋ 完整繁體中文生圖提示詞。
 5. 在 `[INFOGRAPHIC_EN_START] ... [INFOGRAPHIC_EN_END]` 標籤內，輸出資訊圖表完整英文生圖提示詞 (English Prompt，指定圖內文字標籤為 Traditional Chinese)。
-6. 在 `[YT_THUMB_START] ... [YT_THUMB_END]` 標籤內，輸出 YouTube 封面 `16:9` 六段式生圖提示詞（搭配標題：{best_title}，依序包含 `[人物設定：主角為 {speaker_short}，配角為 {mascot_handle} 陪伴互動]`、`[主體與動作]`、`[地點/背景]`、`[構圖/鏡頭]`、`[文字]`、`[藝術風格：畫面長寬比為 16:9。調整人物的光線與陰影以完全符合環境氛圍。{yt_logo_hint}]`）。
+6. 在 `[YT_THUMB_START] ... [YT_THUMB_END]` 標籤內，輸出 YouTube 封面 `16:9` 六段式生圖提示詞（搭配標題：{best_title}；**封面文字預設不加任何節目分類與集數角標，如「噗噗聊聊 EPXXX」等皆不要放**，依序包含 `[人物設定：主角為 {speaker_short}，配角為 {mascot_handle} 陪伴互動]`、`[主體與動作]`、`[地點/背景]`、`[構圖/鏡頭]`、`[文字]`、`[藝術風格：畫面長寬比為 16:9。調整人物的光線與陰影以完全符合環境氛圍。{yt_logo_hint}]`）。

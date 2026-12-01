@@ -164,6 +164,8 @@ def main() -> int:
         cfg["mascot_ref"] = args.mascot_ref
     if args.logo_ref:
         cfg["logo_ref"] = args.logo_ref
+        if args.logo_ref.strip().lower() not in ("無", "none", ""):
+            cfg["visual_include_logo"] = True
     if args.character:
         cfg["visual_character_desc"] = args.character
     if args.no_logo:

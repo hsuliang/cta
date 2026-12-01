@@ -780,7 +780,7 @@ def run_stage2(
         mascot_handle = mascot_raw if mascot_raw.startswith("@") else f"@{mascot_raw}"
         mascot_clause = f"{mascot_handle}（吉祥物啵亮，作為配角／陪伴者，在畫面中陪著主角互動、拿道具、比手勢或協助導讀、指著重點或做出可愛反應）"
 
-        include_logo = bool(cfg.get("visual_include_logo", True))
+        include_logo = bool(cfg.get("visual_include_logo", False))
         logo_raw = (cfg.get("logo_ref") or "").strip()
         logo_handle = ""
         if include_logo:

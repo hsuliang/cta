@@ -28,6 +28,6 @@
   "mascot_ref": "@BO",
   "logo_ref": "",
   "visual_character_desc": "當集講師／來賓（若無參考照片則依逐字稿特徵描述）",
-  "visual_include_logo": true,
+  "visual_include_logo": false,
   "visual_style_preset": "自動智慧匹配（依內容主題推薦）"
 }
