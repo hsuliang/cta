@@ -17,8 +17,8 @@ description: ㄚ亮笑長個人影音轉錄與全媒體創作 Agent。當使用�
 
 ## 雙軌創作模式切換
 
-* **軌道 2（預設 — `用 AGY 創作` / AGY 親自直寫）**：
-  預設一律走軌道 2！只用 `run.py --stage 1 --no-titles` 跑完語音辨識、字幕校對與順稿（不消耗 `gemini-4-hydrogen` API 額度、也不用等待外部長時 API 回應），後續由 **AGY 對話中的 Agent 親自讀順稿撰寫 9 組標題與所有全媒體內容**，再透過 `run.py --stage assemble` 自動打包戰情室並推送 Blogger 草稿。
+* **軌道 2（預設 — `用 AGY 創作` / 本機轉錄 ＋ AGY 全接手）**：
+  預設一律走軌道 2！執行 `run.py --stage 1 --no-proofread --no-titles` 僅以本機 `mlx-whisper` ＋ 規則清洗完成語音辨識與時間碼鎖定（**完全不呼叫任何外部 Gemini API**，不消耗額度也不會因外部限流逾時卡住）。後續的**字幕錯字/專有名詞校對、自然分段順稿（含小標）、9 組標題與所有全媒體創作**，一律由 **AGY 對話中的 Agent 親自接手完成**（校對字幕時以腳本回寫 `.srt` 與 `stage1_state.json`，確保毫秒級時間碼 100% 不跑位），最後透過 `run.py --stage assemble` 自動打包戰情室並推送 Blogger 草稿。
 * **軌道 1（指定時才使用 — Gemini API 兩段式）**：
   僅當使用者明確要求「用軌道 1」或「用 Gemini API 創作」時，才由 `run.py` 呼叫 `gemini-4-hydrogen` API 完成標題與創作。
 
@@ -42,7 +42,7 @@ description: ㄚ亮笑長個人影音轉錄與全媒體創作 Agent。當使用�
 
 3. **執行第一階段**：
    - **軌道 1（預設）**：執行 `run.py "<source>" --stage 1 [參數]`，完成後列出 `STAGE1_TITLES_JSON` 的 9 組標題。
-   - **軌道 2（`用 AGY 創作`）**：執行 `run.py "<source>" --stage 1 --no-titles [參數]`，完成後由 **Agent 親自讀取 `{作品名稱}.txt`**，嚴格依 [titles.txt](file:///Users/aliang/Github/ALTA%20notebooks/alta_agent/prompts/titles.txt) 規範產出 9 組精簡去人名標題。
+   - **軌道 2（`用 AGY 創作`）**：執行 `run.py "<source>" --stage 1 --no-proofread --no-titles [參數]` 取得純本機轉錄之 `.srt` 與 `_meta/stage1_state.json`；完成後由 **AGY Agent 親自讀取並校對字幕錯別字／專有名詞**（以腳本回寫 `.srt` 與 `stage1_state.json`，不更動時間碼）、**產出自然分段附小標的 `{作品名稱}.txt` 順稿**，並嚴格依 [titles.txt](file:///Users/aliang/Github/ALTA%20notebooks/alta_agent/prompts/titles.txt) 規範產出 9 組精簡去人名標題。
    - **參考相片與 YT 網址防呆詢問**：列出 9 組標題時，若使用者尚未提供以下兩項，請**一併詢問**：
      1. **主角參考相片 `@代號`**：「這集主角（講師／來賓）在 ChatGPT 的參考相片 `@代號` 是什麼？（例如 `@A-liang` 或來賓代號；若無照片請回『無照片』或指定 `image1`，配角固定為 `@BO` 啵亮）」
      2. **嵌入 Blog 的 YouTube 網址**：「是否有 **YouTube 影片網址** 要嵌入 Blog 文章頂部？（若沒有或尚未上傳請回『無』）」
