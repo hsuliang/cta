@@ -10,17 +10,33 @@ description: ㄚ亮笑長專屬視覺批次生圖與 Reels 自動剪片 Agent。
 
 ---
 
-## 1. ChatGPT 專案與對話路由表
+## 1. 依戰情室自動判斷系列與 ChatGPT 專案路由表
 
-所有生圖一律在 ChatGPT 專案 **「噗噗聊聊｜角色與影音創作」** 底下對應的固定對話中進行（不要隨意在專案外開零散對話）：
-- **專案入口**：`https://chatgpt.com/g/g-p-6b0a875fa16881919f238ff7ef28af5e-pu-pu-liao-liao-jiao-se-yu-ying-yin-chuang-zuo/project`
+執行任何生圖前，主 Agent **必須先讀取該集的 `{out_dir}/_meta/agy_creative.json`（`series_key`）或戰情室 HTML／檔名**，自動判斷所屬系列，並嚴格路由到對應的 ChatGPT 專案與固定對話（絕不可跑錯專案，也不要在專案外開零散對話）：
 
-| 生圖類型 | 目標對話名稱 | 對應提示詞標籤（`agy_creative.json`） | 張數 | 已知固定 URL（若有） |
+### 系列 A：噗噗聊聊（`series_key == "噗噗聊聊"` 或戰情室含「噗噗聊聊」）
+- **目標專案**：「`噗噗聊聊｜角色與影音創作`」
+  （入口：`https://chatgpt.com/g/g-p-6b0a875fa16881919f238ff7ef28af5e-pu-pu-liao-liao-jiao-se-yu-ying-yin-chuang-zuo/project`）
+
+| 生圖類型 | 目標對話名稱 | 對應提示詞標籤（`agy_creative.json`） | 張數 | 備註 / 已知 URL |
 | :--- | :--- | :--- | :---: | :--- |
-| **YT 封面（16:9）** | `03 \| YouTube封面` | `[YT_THUMB_START]..[YT_THUMB_END]` | 1 | 由專案側欄點選進入 |
-| **社群輪播圖（1:1）** | `04｜社群輪播圖` | `[CAROUSEL_1_START]..[CAROUSEL_4_END]` | 4 | 由專案側欄點選進入 |
+| **YT 封面（16:9）** | `03 \| YouTube封面` | `[YT_THUMB_START]..[YT_THUMB_END]` | 1 | 由專案內點選進入 |
+| **社群輪播圖（1:1）** | `04｜社群輪播圖` | `[CAROUSEL_1_START]..[CAROUSEL_4_END]` | 4 | 由專案內點選進入 |
 | **Reels 分鏡圖（9:16）** | `05｜Reels 分鏡圖` | `[REELS_1_START]..[REELS_5_END]` | 5 | `https://chatgpt.com/g/g-p-6b0a875fa16881919f238ff7ef28af5e-pu-pu-liao-liao-jiao-se-yu-ying-yin-chuang-zuo/c/6b153308-3258-83ec-8901-58a5c774ade8` |
 | **資訊圖表（3:4）** | `06｜資訊圖表` | `[INFOGRAPHIC_ZH_START]..[INFOGRAPHIC_ZH_END]` | 1 | 首次使用時在該專案內新建並命名為 `06｜資訊圖表` |
+
+### 系列 B：居久屋微醺夜（`series_key == "居久屋"` 或戰情室含「居久屋」、「居久屋微醺夜」）
+- **目標專案**：「`居久屋微醺夜｜角色與影音創作`」（由 ChatGPT 左側欄專案清單點選進入）
+
+| 生圖類型 | 目標對話名稱 | 對應提示詞標籤（`agy_creative.json`） | 張數 | 備註 |
+| :--- | :--- | :--- | :---: | :--- |
+| **YT 封面（16:9）** | `11｜YouTube封面` | `[YT_THUMB_START]..[YT_THUMB_END]` | 1 | 由專案內點選進入 |
+| **社群輪播圖（1:1）** | `12｜社群輪播圖` | `[CAROUSEL_1_START]..[CAROUSEL_4_END]` | 4 | 由專案內點選進入 |
+| **Reels 分鏡圖（9:16）** | `13 \| Reels 分鏡圖` | `[REELS_1_START]..[REELS_5_END]` | 5 | 由專案內點選進入 |
+| **資訊圖表（3:4）** | `15｜資訊圖表` | `[INFOGRAPHIC_ZH_START]..[INFOGRAPHIC_ZH_END]` | 1 | 首次使用時在該專案內新建並命名為 `15｜資訊圖表` |
+
+### 其他／未歸類系列防呆
+- 若戰情室偵測結果不屬於「噗噗聊聊」或「居久屋」（例如 T++ 或單次演講），**先詢問使用者要使用哪一個 ChatGPT 專案與對話**，確認後再開始生圖。
 
 > 若瀏覽器尚未登入或出現 Cloudflare 人機驗證，**立刻暫停並請使用者在瀏覽器窗格手動完成登入／驗證**，絕不嘗試繞過任何驗證。
 
