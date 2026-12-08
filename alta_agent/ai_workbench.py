@@ -705,6 +705,7 @@ def run_stage2(
         )
         body_html = re.sub(r"^```html\s*|\s*```$", "", body_html, flags=re.I).strip()
         body_html = _normalize_blog_blockquotes(body_html)
+        body_html = _linkify_blog_timestamps(body_html, job_yt_id)
 
         seo_data = {
             "post_title": f"{series_prefix}{best_title}" if (series_prefix and series_prefix not in best_title) else best_title,
@@ -951,7 +952,47 @@ def _normalize_blog_blockquotes(html_str: str) -> str:
     return re.sub(r"<blockquote([^>]*)>", _fix_tag, html_str, flags=re.I)
 
 
-def _validate_agy_creative(agy_creative: dict) -> None:
+def _linkify_blog_timestamps(html_str: str, yt_id: str) -> str:
+    """Upgrade MM:SS / HH:MM:SS items inside the '影片時間軸快速跳轉' <ul> into clickable YouTube links."""
+    if not html_str or not yt_id:
+        return html_str
+
+    def _to_seconds(ts_str: str) -> int:
+        parts = [int(p) for p in ts_str.split(":")]
+        if len(parts) == 3:
+            return parts[0] * 3600 + parts[1] * 60 + parts[2]
+        return parts[0] * 60 + parts[1]
+
+    def _replace_ul(match: re.Match) -> str:
+        prefix, ul_body, suffix = match.group(1), match.group(2), match.group(3)
+
+        def _replace_li(li_m: re.Match) -> str:
+            open_li, ts_str, rest = li_m.group(1), li_m.group(2), li_m.group(3)
+            sec = _to_seconds(ts_str)
+            link = (
+                f'<a href="https://youtu.be/{yt_id}?t={sec}" target="_blank" '
+                f'rel="noopener noreferrer" style="color:#00796b; font-weight:bold; text-decoration:none;">'
+                f'{ts_str}</a>'
+            )
+            return f"{open_li}{link}{rest}"
+
+        new_ul_body = re.sub(
+            r"(<li[^>]*>\s*)(?!<a\b)(\d{1,2}:\d{2}(?::\d{2})?)(\s+)",
+            _replace_li,
+            ul_body,
+        )
+        return f"{prefix}{new_ul_body}{suffix}"
+
+    return re.sub(
+        r"(影片時間軸快速跳轉\s*</b>\s*<ul[^>]*>)(.*?)(</ul>)",
+        _replace_ul,
+        html_str,
+        count=1,
+        flags=re.S,
+    )
+
+
+def _validate_agy_creative(agy_creative: dict, has_real_ts: bool = True) -> None:
     """Enforce Track 1 quality & tag parity on Track 2 agy_creative.json before assembling."""
     errors = []
     body_html = _normalize_blog_blockquotes((agy_creative.get("body_html") or "").strip())
@@ -963,6 +1004,8 @@ def _validate_agy_creative(agy_creative: dict) -> None:
             errors.append(f"Blog 正文純文字長度僅 {plain_len} 字，低於品質門檻 1500 字（目標 2500~3500 字）")
         if "精華導讀" not in body_html:
             errors.append("Blog 缺少開頭『📌 本集 30 秒精華導讀』HTML 卡片")
+        if has_real_ts and "影片時間軸快速跳轉" not in body_html:
+            errors.append("Blog 開頭精華導讀卡片缺少『⏱️ 影片時間軸快速跳轉』章節清單")
         if body_html.count("<h2") < 3:
             errors.append("Blog 至少需有 3 個以上 <h2> 主題段落")
         if "<hr" not in body_html:
@@ -1005,7 +1048,7 @@ def _validate_agy_creative(agy_creative: dict) -> None:
 
 def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
     """Track 2: Assemble warroom HTML & push Blogger draft from AGY-authored creative JSON."""
-    _validate_agy_creative(agy_creative)
+    _validate_agy_creative(agy_creative, has_real_ts=bool(stage1_state.get("has_real_timestamps", True)))
     stem = stage1_state["stem"]
     out_dir = Path(stage1_state["out_dir"])
     meta_dir = out_dir / "_meta"
@@ -1047,6 +1090,7 @@ def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
     )
 
     body_html = _normalize_blog_blockquotes((agy_creative.get("body_html") or "").strip())
+    body_html = _linkify_blog_timestamps(body_html, job_yt_id)
     blog_html_final = ""
     if body_html:
         yt_iframe_html = (
