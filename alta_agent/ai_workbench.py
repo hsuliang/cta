@@ -735,7 +735,17 @@ def run_stage2(
             if job_yt_id
             else ""
         )
-        blog_html_final = f"{yt_iframe_html}{body_html}\n<hr>\n{cta_html}\n"
+        jsonld_script = _build_seo_geo_jsonld(
+            post_title=final_post_title,
+            seo_data=seo_data,
+            author_name="ㄚ亮笑長",
+            publisher_name="ㄚ亮笑長練功坊",
+            publisher_url="https://aliang6724.blogspot.com",
+        )
+        seo_data["jsonld_script"] = jsonld_script
+        embed_jsonld = bool(cfg.get("blog_embed_jsonld", True))
+        jsonld_tail = f"\n{jsonld_script}\n" if embed_jsonld else ""
+        blog_html_final = f"{yt_iframe_html}{body_html}\n<hr>\n{cta_html}\n{jsonld_tail}"
         (meta_dir / "blog_post.html").write_text(blog_html_final, encoding="utf-8")
         (meta_dir / "blog_seo_meta.json").write_text(
             json.dumps({"post_title": final_post_title, "labels": merged_labels, "seo_data": seo_data}, ensure_ascii=False, indent=2),
@@ -864,6 +874,58 @@ def run_stage2(
     }
 
 
+def _build_seo_geo_jsonld(
+    *,
+    post_title: str,
+    seo_data: dict,
+    author_name: str = "ㄚ亮笑長",
+    publisher_name: str = "ㄚ亮笑長練功坊",
+    publisher_url: str = "https://aliang6724.blogspot.com",
+) -> str:
+    """Build valid Schema.org Article + FAQPage JSON-LD script tag for SEO & GEO."""
+    seo = seo_data or {}
+    desc = (seo.get("meta_description") or seo.get("tldr_summary") or "").strip()
+    keywords_raw = (seo.get("core_keywords") or []) + (seo.get("long_tail_keywords") or []) + (seo.get("labels") or [])
+    keywords = list(dict.fromkeys(str(k).strip() for k in keywords_raw if str(k).strip()))
+
+    article_obj: dict = {
+        "@type": "Article",
+        "headline": post_title or seo.get("seo_title") or "",
+        "description": desc,
+        "inLanguage": "zh-TW",
+        "author": {"@type": "Person", "name": author_name or publisher_name or "Author"},
+        "publisher": {"@type": "Organization", "name": publisher_name or author_name or "Blog"},
+    }
+    if publisher_url:
+        article_obj["publisher"]["url"] = publisher_url
+    if keywords:
+        article_obj["keywords"] = ", ".join(keywords[:12])
+
+    graph: list[dict] = [article_obj]
+
+    faq_items = seo.get("faq_items") or []
+    main_entity = []
+    for item in faq_items:
+        if isinstance(item, dict):
+            q = str(item.get("q") or item.get("question") or "").strip()
+            a = str(item.get("a") or item.get("answer") or "").strip()
+            if q and a:
+                main_entity.append({
+                    "@type": "Question",
+                    "name": q,
+                    "acceptedAnswer": {"@type": "Answer", "text": a},
+                })
+    if main_entity:
+        graph.append({
+            "@type": "FAQPage",
+            "mainEntity": main_entity,
+        })
+
+    payload = {"@context": "https://schema.org", "@graph": graph}
+    json_str = json.dumps(payload, ensure_ascii=False, indent=2)
+    return f'<script type="application/ld+json">\n{json_str}\n</script>'
+
+
 def _normalize_blog_blockquotes(html_str: str) -> str:
     """Force all <blockquote> elements to be left-aligned, non-italic, and bold."""
     if not html_str:
@@ -909,6 +971,8 @@ def _validate_agy_creative(agy_creative: dict) -> None:
             errors.append("Blog 至少需包含 2 處核心金句 <blockquote>（且須含 text-align:left; font-style:normal;）")
         if "<table" not in body_html:
             errors.append("Blog 缺少文末『重點回顧表格』（<table>）")
+        if "常見問題" not in body_html and "FAQ" not in body_html.upper():
+            errors.append("Blog 缺少文末『❓ 常見問題（FAQ）』區塊（SEO/GEO 必備）")
 
     seo = agy_creative.get("seo_data") or {}
     for k in ("seo_title", "meta_description", "slug", "labels", "core_keywords", "long_tail_keywords"):
@@ -990,7 +1054,17 @@ def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
             if job_yt_id
             else ""
         )
-        blog_html_final = f"{yt_iframe_html}{body_html}\n<hr>\n{cta_html}\n"
+        jsonld_script = _build_seo_geo_jsonld(
+            post_title=final_post_title,
+            seo_data=seo_data,
+            author_name="ㄚ亮笑長",
+            publisher_name="ㄚ亮笑長練功坊",
+            publisher_url="https://aliang6724.blogspot.com",
+        )
+        seo_data["jsonld_script"] = jsonld_script
+        embed_jsonld = bool(cfg.get("blog_embed_jsonld", True))
+        jsonld_tail = f"\n{jsonld_script}\n" if embed_jsonld else ""
+        blog_html_final = f"{yt_iframe_html}{body_html}\n<hr>\n{cta_html}\n{jsonld_tail}"
         (meta_dir / "blog_post.html").write_text(blog_html_final, encoding="utf-8")
         (meta_dir / "blog_seo_meta.json").write_text(
             json.dumps({"post_title": final_post_title, "labels": merged_labels, "seo_data": seo_data}, ensure_ascii=False, indent=2),
