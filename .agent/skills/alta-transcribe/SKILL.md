@@ -55,10 +55,22 @@ description: ㄚ亮笑長個人影音轉錄與全媒體創作 Agent。當使用�
         - **Blog（依 `blog.txt`，含 SEO + GEO 強化）**：長度須達 **2,500–3,500 字**（保留講者實戰案例、細節與步驟），含開頭「📌 本集 30 秒精華導讀」卡片（有真實時間碼時**必含 `<b>⏱️ 影片時間軸快速跳轉</b>` 章節清單**；若有提供 YT 網址，系統組裝時會自動升級為可點擊的 YouTube 時間碼超連結）、4～6 個 `<h2>` 與 `<hr>`（每個 `<h2>` 首段採 **GEO 答案前置＋明確主詞**）、短段落 `<p style="color:#263238; ...">`、**2 處**齊左不斜體 `<blockquote>`、步驟 `<ul>`、文末「重點回顧表格」`<table>`、**文末「❓ 常見問題（FAQ）」3～5 題**（`<h3>`＋`<p>`），以及完整 `seo_data`（`seo_title`、`meta_description`、`tldr_summary`、`slug`、`labels`、`core_keywords`、`long_tail_keywords`、`faq_items`；程式會自動組裝 Schema.org `Article`＋`FAQPage` JSON-LD 並內嵌至 Blog HTML 尾端）。
         - **YT 簡介（依 `yt_desc.txt`）**：須完整包含 `【📌 本集精華簡介】`、`【✨ 本集三大核心重點】`、`【⏱️ 時間軸章節快速跳轉】`、`【🗂️ 各章節重點導覽】` 4 大純文字區塊；**YT 相關產出（含 YT 簡介與 YT 封面）預設一律不加節目分類與集數（例如不加 `噗噗聊聊 EPXXX`、`居久屋 EPXXX` 等）**。
         - **社群與視覺（依 `social.txt` / `visual.txt`）**：須完整使用 `[FB_POST_START]`、`[IG_POST_START]`、`[LINE_POST_START]`，以及 `[CAROUSEL_1_START]..[CAROUSEL_4_END]`、`[REELS_1_START]..[REELS_5_END]`、`[REELS_CAPTION_START]`、`[INFOGRAPHIC_ZH_START]`、`[INFOGRAPHIC_EN_START]`、`[YT_THUMB_START]` 拆卡標籤，確保每張卡片都有獨立複製鈕；**所有生圖提示詞預設一律不加 Logo（不含 `@logo-1` / `@logo-2` / 任何浮水印，除非使用者明確指定）**；**所有視覺圖卡與 YT 封面主角一律是該集「講師／來賓」（未指定 `@代號` 時寫 `image1`＋該來賓身分特徵，不可誤寫成主持人），`@BO` 固定為在旁陪伴或協助的配角**；`REELS_1`～`REELS_5` 引號內的圖面文字須精簡（第1張 8–15字、第2張 18–25字、第3–4張 25–35字、第5張 12–20字，且第5張必含邀請看留言的 CTA 如 `「詳情請見留言處」`，醒目但尺寸適中不過大），讓戰情室第 6 區自動算出的 Reels 總片長落在 22–26 秒黃金區間。
-     3. 將完整創作內容寫入 `{out_dir}/_meta/agy_creative.json`（含 `best_title`、`series_key`、`custom_cta_html`、**完整 9 組標題 `titles_only_raw`**、`yt_desc_plain`、`yt_chapters_plain`、`blog_title`、`body_html`、`seo_data`、`social_md`、`visual_md`）。
+     3. 將完整創作內容寫入 `{out_dir}/_meta/agy_creative.json`（含 `best_title`、`series_key`、`custom_cta_html`、**完整 9 組標題 `titles_only_raw`**、`yt_desc_plain`、`yt_chapters_plain`、`blog_title`、`body_html`、`seo_data`、`social_md`、`visual_md`，以及選配但強烈建議寫入的 `reels_audio_clips`：`{"source_media": "<原始音訊/影片路徑>", "clips": [{"slide": 1, "start_ms": ..., "end_ms": ...}, ..., {"slide": 5, "start_ms": ..., "end_ms": ..., "tail_pad_s": 1.5}]}`，採「全集摘要圖卡＋2～3 處完整語氣連貫原音精剪、總長約 25～32 秒」策略，供 `render_reels.py` 自動合成講者原聲配音與底部安全區同步字幕）。
      4. 執行 `run.py "<out_dir>" --stage assemble [--yt-url "<YT網址>"] [參數]`（內建 `_validate_agy_creative` 防呆驗證，通過後自動組裝戰情室 HTML 並推送 Blogger 草稿）。
-   - **結案強制檢查與 `achieve/` 歸檔流程**（全部完成後才執行）：
+   - **結案強制檢查、`achieve/` 歸檔與視覺生圖銜接流程**（全部完成後才執行）：
      1. 讀取 `SUMMARY_JSON`，回報黃金三檔連結，並**明確檢查且回報 Google Blogger 草稿推送狀態**（成功與草稿連結，或失敗原因；除非使用者明確指定 `--no-blogger`，否則絕不可默默略過）。
      2. 每次產出戰情室完成，**預設一律要將戰情室 HTML 複製進 `/Users/aliang/Github/ALTA notebooks/achieve/`**：
         - 若使用者在過程中**已指定 `achieve/` 檔名**（例如 `EP192`），直接複製為 `achieve/{檔名}.html` 並執行 `git add` / `git commit` / `git push` **直接推上 GitHub**。
-        - 若使用者**尚未指定檔名**，在全部做完後的結尾回報時主動詢問：「請問這份戰情室要存進 `achieve/` 的檔名是什麼（例如 `EPXXXX`）？等您提供檔名並回覆 OK 後，我再幫您複製並推上 GitHub。」待使用者回覆檔名與 OK 後再複製並推送。
+        - 若使用者**尚未指定檔名**，在結案回報時將「詢問 `achieve/` 歸檔檔名」與下方第 3 點「是否立即生圖」**合併一次詢問**，減少來回次數。
+     3. **結案主動銜接視覺生圖（接棒 `alta-visual`）**：完成黃金三檔輸出後，務必主動詢問使用者：
+        - **是否要用這份戰情室的提示詞立即繪圖？要畫哪些（可複選）**：
+          - `YT 封面`（16:9，1 張）
+          - `社群輪播圖`（1:1，4 張）
+          - `Reels 分鏡圖`（9:16，5 張，生完自動合成講者原聲配音＋同步字幕 MP4）
+          - `資訊圖表`（3:4，1 張）
+          - （或「先不用」）
+        - **要用哪一種方式生圖（單選）**：
+          1. **Gemini（網頁版）**
+          2. **ChatGPT（網頁版）**
+          3. **API Key（`gemini-3.1-flash-image-preview`，1K）**
+        - 使用者回覆選擇後，立即讀取並遵循 `alta-visual` Skill 規範執行批次生圖、自動下載歸檔至黃金三檔同一資料夾（Reels 完成後自動剪片）。
