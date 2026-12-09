@@ -32,12 +32,15 @@ from pathlib import Path
 
 import requests
 
+from local_config import load_local_config, resolve_cfg_path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_CHAR_DIR = REPO_ROOT / "00_待處理素材" / "角色母版"
+
+_LOCAL_CFG = load_local_config()
+_IMG_API_CFG = _LOCAL_CFG.get("image_api") or {}
+DEFAULT_CHAR_DIR = resolve_cfg_path(_LOCAL_CFG, "character_refs_dir", "./00_待處理素材/角色母版")
 DEFAULT_ENV_FILE = Path(__file__).resolve().parent / ".env"
-DEFAULT_MODEL = "gemini-3.1-flash-image-preview"
-DEFAULT_SIZE = "1K"
+DEFAULT_MODEL = str(_IMG_API_CFG.get("default_model") or "gemini-3.1-flash-image-preview")
+DEFAULT_SIZE = str(_IMG_API_CFG.get("default_size") or "1K")
 IMG_EXTS = (".png", ".jpg", ".jpeg", ".webp")
 
 

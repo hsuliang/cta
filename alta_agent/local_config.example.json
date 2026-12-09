@@ -1,0 +1,24 @@
+{
+  "output_root": "./output",
+  "inbox_dir": "./00_待處理素材",
+  "character_refs_dir": "./00_待處理素材/角色母版",
+  "bgm_dir": "./00_待處理素材/BGM",
+  "archive_dir": "./achieve",
+  "default_mascot_ref": "無",
+  "image_api": {
+    "default_model": "gemini-3.1-flash-image-preview",
+    "default_size": "1K"
+  },
+  "chatgpt_projects": {
+    "系列A": {
+      "project_name": "系列A｜角色與影音創作",
+      "project_url": "",
+      "threads": {
+        "yt": { "name": "01｜YouTube封面", "url": "" },
+        "carousel": { "name": "02｜社群輪播圖", "url": "" },
+        "reels": { "name": "03｜Reels 分鏡圖", "url": "" },
+        "infographic": { "name": "04｜資訊圖表", "url": "" }
+      }
+    }
+  }
+}

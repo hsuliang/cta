@@ -33,10 +33,12 @@ import sys
 import tempfile
 from pathlib import Path
 
+from local_config import load_local_config, resolve_cfg_path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_INBOX_DIR = REPO_ROOT / "00_待處理素材"
-DEFAULT_BGM_DIR = DEFAULT_INBOX_DIR / "BGM"
+
+_LOCAL_CFG = load_local_config()
+DEFAULT_INBOX_DIR = resolve_cfg_path(_LOCAL_CFG, "inbox_dir", "./00_待處理素材")
+DEFAULT_BGM_DIR = resolve_cfg_path(_LOCAL_CFG, "bgm_dir", "./00_待處理素材/BGM")
 IMG_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 AUDIO_EXTS = {".mp3", ".m4a", ".wav", ".aac", ".flac", ".ogg"}
 MEDIA_EXTS = AUDIO_EXTS | {".mp4", ".mov", ".mkv", ".webm"}
