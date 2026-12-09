@@ -101,9 +101,13 @@ description: 視覺批次生圖與 Reels 自動剪片 Agent。當使用者要求
 
 ---
 
-## 6. Reels 一條龍自動剪片（原音配音＋同步字幕＋單張重畫重剪）
+## 6. Reels 短影音製作（優先接棒 `reels-clipper`／內建回退 `render_reels.py`）
 
-1. **預設一條龍出片**：5 張 Reels 圖卡歸檔至 `{out_dir}/Reels/` 後，**立刻自動執行**剪片腳本產出 `{out_dir}/{作品名稱}_Reels.mp4`：
+0. **優先接棒 `reels-clipper`（推薦，不改寫原 Skill）**：
+   - 當使用者要製作講者原音＋分鏡腳本對齊的 9:16 Reels，且執行環境已安裝 `reels-clipper` Skill 時，**優先交棒由 `reels-clipper` 執行**（直接沿用該集已校對好的 `.srt` 與原音檔跳過重轉錄，先產出分段提案與分鏡腳本表供使用者過目確認，再依腳本生圖與 1.08x 合成；若選 ChatGPT 生圖仍可參考 `alta_agent/local_config.json` 專案路由，成片存回 `{out_dir}/`）。
+   - 若環境未安裝 `reels-clipper`，或使用者僅需直接以戰情室既有 5 張圖卡快速剪片，則自動使用下方內建的 `render_reels.py` 流程。
+
+1. **內建一條龍出片（回退／快速剪片模式）**：5 張 Reels 圖卡歸檔至 `{out_dir}/Reels/` 後，**立刻自動執行**剪片腳本產出 `{out_dir}/{作品名稱}_Reels.mp4`：
    ```bash
    ./alta_agent/.venv/bin/python ./alta_agent/render_reels.py "<out_dir>"
    ```
