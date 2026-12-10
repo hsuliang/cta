@@ -1,7 +1,27 @@
 {
-  "generated_at": "2026-12-10 03:56 UTC",
+  "generated_at": "2026-12-10 06:40 UTC",
   "count": 17,
   "items": [
+    {
+      "id": "EP190",
+      "file": "EP190.html",
+      "title": "噗噗聊聊 EP190 我的 Google 奇幻之旅：從一封邀請函，到十年磨一劍的校園數位轉型",
+      "source_name": "1107-4 賴松禧_Final1",
+      "description": "彰化縣僑信國小賴松禧組長分享橫跨近二十年的 Google 奇幻之旅：從 Gmail 邀請函與 T++ 年會出發，靠關鍵字與微笑拿下認證大滿貫，申請 80 萬回饋金與自建乙太網路，並用 Gemini Notebook 行政減壓，十年磨出 Google 認證學校！",
+      "labels": [
+        "噗噗聊聊",
+        "教育現場",
+        "數位教學",
+        "Google認證學校",
+        "資訊組長",
+        "校園數位轉型",
+        "行政減壓",
+        "GeminiNotebook"
+      ],
+      "series": "噗噗聊聊 Podcast",
+      "size_kb": 297.0,
+      "updated": "2026-12-10"
+    },
     {
       "id": "EP186",
       "file": "EP186.html",
@@ -200,26 +220,6 @@
       ],
       "series": "噗噗聊聊 Podcast",
       "size_kb": 296.3,
-      "updated": "2026-12-01"
-    },
-    {
-      "id": "EP190",
-      "file": "EP190.html",
-      "title": "噗噗聊聊 EP190 我的 Google 奇幻之旅：從一封邀請函，到十年磨一劍的校園數位轉型",
-      "source_name": "1107-4 賴松禧_Final1",
-      "description": "彰化縣僑信國小賴松禧組長分享橫跨近二十年的 Google 奇幻之旅：從 Gmail 邀請函與 T++ 年會出發，靠關鍵字與微笑拿下認證大滿貫，申請 80 萬回饋金與自建乙太網路，並用 Gemini Notebook 行政減壓，十年磨出 Google 認證學校！",
-      "labels": [
-        "噗噗聊聊",
-        "教育現場",
-        "數位教學",
-        "Google認證學校",
-        "資訊組長",
-        "校園數位轉型",
-        "行政減壓",
-        "GeminiNotebook"
-      ],
-      "series": "噗噗聊聊 Podcast",
-      "size_kb": 319.6,
       "updated": "2026-12-01"
     },
     {
