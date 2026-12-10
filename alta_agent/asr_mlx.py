@@ -152,7 +152,7 @@ def transcribe_with_mlx(
         language="zh",
         word_timestamps=True,
         initial_prompt=initial_prompt,
-        condition_on_previous_text=True,
+        condition_on_previous_text=False,
         verbose=False,
     )
 

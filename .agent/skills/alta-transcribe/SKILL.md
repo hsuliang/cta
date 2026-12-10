@@ -49,7 +49,7 @@ description: 個人影音轉錄與全媒體創作 Agent。當使用者丟入本�
      - 專有名詞：`--terms "詞1,詞2"`
 
 3. **執行第一階段**：
-   - **軌道 2（預設）**：執行 `alta_agent/.venv/bin/python alta_agent/run.py "<source>" --stage 1 --no-proofread --no-titles [參數]` 取得純本機轉錄之 `.srt` 與 `_meta/stage1_state.json`；完成後由 **AGY Agent 親自讀取並校對字幕錯別字／專有名詞**（以腳本回寫 `.srt` 與 `stage1_state.json`，不更動時間碼）、**產出自然分段附小標的 `{作品名稱}.txt` 順稿**，並嚴格依 `alta_agent/prompts/titles.txt` 規範產出 9 組精簡去人名標題。
+   - **軌道 2（預設）**：執行 `alta_agent/.venv/bin/python alta_agent/run.py "<source>" --stage 1 --no-proofread --no-titles [參數]` 取得純本機轉錄之 `.srt` 與 `_meta/stage1_state.json`（程式於產出與最終交付前均自動執行 6 項 SRT 品質健檢與自動修復：確保 0 重疊、至少 40ms 安全間距、無孤兒標點與極短閃現句，杜絕 YouTube Studio 紅框）；完成後由 **AGY Agent 親自讀取並校對字幕錯別字／專有名詞**（以腳本回寫 `.srt` 與 `stage1_state.json`，不更動時間碼）、**產出自然分段附小標的 `{作品名稱}.txt` 順稿**，並嚴格依 `alta_agent/prompts/titles.txt` 規範產出 9 組精簡去人名標題。
    - **軌道 1（指定時）**：執行 `run.py "<source>" --stage 1 [參數]`，完成後列出 `STAGE1_TITLES_JSON` 的 9 組標題。
    - **參考相片與 YT 網址防呆詢問**：列出 9 組標題時，若使用者尚未提供以下兩項，請**一併詢問**：
      1. **主角參考相片 `@代號`**：「這集主角（講師／來賓）的參考角色 `@代號` 是什麼？（例如 `@Speaker`；若無請回『無照片』或指定 `image1`，配角則依設定檔預設或另行指定）」
