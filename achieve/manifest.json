@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10 11:10 UTC",
+  "generated_at": "2026-12-10 12:26 UTC",
   "count": 17,
   "items": [
     {
@@ -63,6 +63,26 @@
       "updated": "2026-12-10"
     },
     {
+      "id": "EP174",
+      "file": "EP174.html",
+      "title": "【居久屋課程筆記】沒平板也能全班嗨翻！Wayground 五款遊戲實戰攻略",
+      "source_name": "EP174 【居久屋微醺夜】讓學習不再卡關—用 Wayground 玩 Playground 讓各式概念無痛熟練",
+      "description": "懂了就不用練精熟？資源班林俞君老師實戰開箱 Wayground（原 Quizizz）全新 Playground 五款遊戲，從免載具 Board Battle 到課堂版荒野亂鬥 WayArena，搭配個別化調整讓孩子 5 分鐘無痛精熟！",
+      "labels": [
+        "居久屋微醺夜",
+        "AI教學應用",
+        "數位教學",
+        "Wayground",
+        "Quizizz",
+        "遊戲式評量",
+        "精熟練習",
+        "特教調整"
+      ],
+      "series": "居久屋課程筆記",
+      "size_kb": 339.7,
+      "updated": "2026-12-10"
+    },
+    {
       "id": "EP202612-2",
       "file": "EP202612-2.html",
       "title": "【T++教育+年華課程筆記】別再叫孩子不准生氣！陳世銘校長用 AI 情緒顯微鏡與陪練教練，帶學生練出 SEL 情緒力與未來力",
@@ -120,26 +140,6 @@
       ],
       "series": "居久屋課程筆記",
       "size_kb": 335.1,
-      "updated": "2026-12-08"
-    },
-    {
-      "id": "EP174",
-      "file": "EP174.html",
-      "title": "【居久屋課程筆記】沒平板也能全班嗨翻！Wayground 五款遊戲實戰攻略",
-      "source_name": "EP174 【居久屋微醺夜】讓學習不再卡關—用 Wayground 玩 Playground 讓各式概念無痛熟練",
-      "description": "懂了就不用練精熟？資源班林俞君老師實戰開箱 Wayground（原 Quizizz）全新 Playground 五款遊戲，從免載具 Board Battle 到課堂版荒野亂鬥 WayArena，搭配個別化調整讓孩子 5 分鐘無痛精熟！",
-      "labels": [
-        "居久屋微醺夜",
-        "AI教學應用",
-        "數位教學",
-        "Wayground",
-        "Quizizz",
-        "遊戲式評量",
-        "精熟練習",
-        "特教調整"
-      ],
-      "series": "居久屋課程筆記",
-      "size_kb": 391.2,
       "updated": "2026-12-08"
     },
     {
