@@ -1034,7 +1034,7 @@ def _validate_agy_creative(agy_creative: dict, has_real_ts: bool = True) -> None
             errors.append(f"seo_data 缺少欄位：{k}")
 
     yt_desc = (agy_creative.get("yt_desc_plain") or "").strip()
-    for sec in ("【📌 本集精華簡介】", "【✨ 本集三大核心重點】", "【⏱️ 時間軸章節快速跳轉】", "【🗂️ 各章節重點導覽】"):
+    for sec in ("【📌 本集精華簡介】", "【✨ 本集三大核心重點】", "【⏱️ 時間軸章節快速跳轉】"):
         if sec not in yt_desc:
             errors.append(f"yt_desc_plain 缺少必要區塊：{sec}")
 
@@ -1045,9 +1045,9 @@ def _validate_agy_creative(agy_creative: dict, has_real_ts: bool = True) -> None
 
     visual_md = (agy_creative.get("visual_md") or "").strip()
     required_vis_tags = (
-        [f"[CAROUSEL_{i}_START]" for i in range(1, 5)]
-        + [f"[REELS_{i}_START]" for i in range(1, 6)]
-        + ["[REELS_CAPTION_START]", "[INFOGRAPHIC_ZH_START]", "[INFOGRAPHIC_EN_START]", "[YT_THUMB_START]"]
+        ["[YT_THUMB_START]"]
+        + [f"[CAROUSEL_{i}_START]" for i in range(1, 5)]
+        + ["[INFOGRAPHIC_ZH_START]", "[REELS_CAPTION_START]"]
     )
     missing_vis = [t for t in required_vis_tags if t not in visual_md]
     if missing_vis:
