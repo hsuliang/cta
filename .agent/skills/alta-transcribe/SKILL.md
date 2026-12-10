@@ -45,15 +45,16 @@ description: 個人影音轉錄與全媒體創作 Agent。當使用者丟入本�
      - 模型與頻率：`--proofread-model`、`--creative-model`、`--api-interval`、`--model`
      - 模組開關：`--only-srt`、`--no-proofread`、`--no-smart-punct`、`--keep-fillers`、`--no-titles`、`--no-blog`、`--no-social`、`--no-visual`
      - Blog 與 Blogger：`--series`、`--cta`、`--yt-url`、`--pov`、`--length`、`--h2-style`、`--no-summary-table`、`--no-blogger`、`--blogger-publish`
-     - 社群與視覺：`--hook-style`、`--speaker-ref`（主角 `@代號` 或 `無`）、`--mascot-ref`（依 `local_config.json` 的 `default_mascot_ref`，預設為 `無` 或使用者指定配角）、`--logo-ref`（預設不加 Logo；僅使用者明確指定時才加入）、`--no-logo`、`--visual-style`
+     - 社群與視覺：`--hook-style`、`--speaker-ref`（主角 `@代號` 或 `無`）、`--mascot-ref`（依 `local_config.json` 的 `default_mascot_ref`，預設為 `無` 或使用者指定配角）、`--logo-ref`（預設不加 Logo；僅使用者明確指定時才加入）、`--no-logo`、`--visual-style`（總風格）與分圖種獨立覆寫：`--yt-style`、`--carousel-style`、`--infographic-style`、`--reels-style`
      - 專有名詞：`--terms "詞1,詞2"`
 
 3. **執行第一階段**：
    - **軌道 2（預設）**：執行 `alta_agent/.venv/bin/python alta_agent/run.py "<source>" --stage 1 --no-proofread --no-titles [參數]` 取得純本機轉錄之 `.srt` 與 `_meta/stage1_state.json`（程式於產出與最終交付前均自動執行 6 項 SRT 品質健檢與自動修復：確保 0 重疊、至少 40ms 安全間距、無孤兒標點與極短閃現句，杜絕 YouTube Studio 紅框）；完成後由 **AGY Agent 親自讀取並校對字幕錯別字／專有名詞**（以腳本回寫 `.srt` 與 `stage1_state.json`，不更動時間碼）、**產出自然分段附小標的 `{作品名稱}.txt` 順稿**，並嚴格依 `alta_agent/prompts/titles.txt` 規範產出 9 組精簡去人名標題。
    - **軌道 1（指定時）**：執行 `run.py "<source>" --stage 1 [參數]`，完成後列出 `STAGE1_TITLES_JSON` 的 9 組標題。
-   - **參考相片與 YT 網址防呆詢問**：列出 9 組標題時，若使用者尚未提供以下兩項，請**一併詢問**：
+   - **參考相片、YT 網址與視覺風格防呆詢問**：列出 9 組標題時，若使用者尚未提供以下三項，請**一併詢問**（皆可簡答）：
      1. **主角參考相片 `@代號`**：「這集主角（講師／來賓）的參考角色 `@代號` 是什麼？（例如 `@Speaker`；若無請回『無照片』或指定 `image1`，配角則依設定檔預設或另行指定）」
      2. **嵌入 Blog 的 YouTube 網址**：「是否有 **YouTube 影片網址** 要嵌入 Blog 文章頂部？（若沒有或尚未上傳請回『無』）」
+     3. **視覺生圖風格（選填）**：「圖片風格要沿用預設（自動智慧匹配），還是本集要指定風格？（可統一指定，或分開指定如：`封面寫實、輪播日系插畫、資訊圖表手繪筆記、Reels 3D風`；常用選項：自動匹配／Q版手繪插畫／現代極簡扁平／日系粉彩繪本／手繪筆記塗鴉／3D黏土公仔／電影級寫實／自訂）」
 
 4. **執行第二階段與交付**：
    - **軌道 1**：執行 `run.py "<out_dir>" --stage 2 --title "<定案標題>" --speaker-ref "<@代號或無>" [--yt-url "<YT網址>"] [相同覆寫參數]`。
@@ -83,4 +84,4 @@ description: 個人影音轉錄與全媒體創作 Agent。當使用者丟入本�
           3. **API Key（`gemini-3.1-flash-image-preview`，1K）**
         - **分工接棒規則**：
           - **YT 封面／社群輪播圖／資訊圖表** → 讀取並遵循 `alta-visual` Skill 執行批次生圖並歸檔至黃金三檔同一資料夾。
-          - **Reels 短影音** → **優先呼叫接棒 `reels-clipper` Skill**（直接帶入剛校對好的 `.srt` 與原始音訊／影片檔，跳過 Step 1 重複轉錄，依序走分段提案 → 分鏡腳本表過目確認 → 樣式與生圖通路選擇 → 1.08x 原音精剪＋粗黑體同步字幕合成；若選 ChatGPT 生圖可沿用 `alta_agent/local_config.json` 專案路由，成片存回黃金三檔資料夾）。若執行環境未安裝 `reels-clipper`，則自動回退改由 `alta-visual` 的 `render_reels.py` 完成。
+          - **Reels 短影音** → **優先呼叫接棒 `reels-clipper` Skill**（直接帶入剛校對好的 `.srt` 與原始音訊／影片檔，跳過 Step 1 重複轉錄，並自動帶入使用者於第 3 步或 `config.json` 的 `visual_styles.reels` 指定之 Reels 專屬風格〔未指定時亦可當場單獨挑選，不影響輪播圖〕，依序走分段提案 → 分鏡腳本表過目確認 → 樣式與生圖通路選擇 → 1.08x 原音精剪＋粗黑體同步字幕合成；若選 ChatGPT 生圖可沿用 `alta_agent/local_config.json` 專案路由，成片存回黃金三檔資料夾）。若執行環境未安裝 `reels-clipper`，則自動回退改由 `alta-visual` 的 `render_reels.py` 完成。

@@ -31,5 +31,12 @@
   "logo_ref": "",
   "visual_character_desc": "當集講師／來賓（若無參考照片則依逐字稿特徵描述）",
   "visual_include_logo": false,
-  "visual_style_preset": "自動智慧匹配（依內容主題推薦）"
+  "visual_style_preset": "自動智慧匹配（依內容主題推薦）",
+  "visual_styles": {
+    "default": "自動智慧匹配（依內容主題推薦）",
+    "yt_thumb": "",
+    "carousel": "",
+    "infographic": "",
+    "reels": ""
+  }
 }

@@ -102,7 +102,11 @@ def main() -> int:
     parser.add_argument("--logo-ref", default="", help="Logo 參考相片 @代號（預設依系列：噗噗聊聊 @logo-1、居久屋 @logo-2）")
     parser.add_argument("--character", default="", help="視覺提示詞主角補充描述")
     parser.add_argument("--no-logo", action="store_true", help="視覺提示詞不包含品牌 Logo")
-    parser.add_argument("--visual-style", default="", help="視覺藝術風格")
+    parser.add_argument("--visual-style", default="", help="統一視覺藝術風格（覆寫預設）")
+    parser.add_argument("--yt-style", default="", help="單獨指定 YT 封面視覺風格")
+    parser.add_argument("--carousel-style", default="", help="單獨指定社群輪播圖視覺風格")
+    parser.add_argument("--infographic-style", default="", help="單獨指定資訊圖表視覺風格")
+    parser.add_argument("--reels-style", default="", help="單獨指定 Reels 短影音視覺風格（供接棒 reels-clipper 使用）")
 
     args = parser.parse_args()
 
@@ -172,6 +176,15 @@ def main() -> int:
         cfg["visual_include_logo"] = False
     if args.visual_style:
         cfg["visual_style_preset"] = args.visual_style
+        cfg.setdefault("visual_styles", {})["default"] = args.visual_style
+    if args.yt_style:
+        cfg.setdefault("visual_styles", {})["yt_thumb"] = args.yt_style
+    if args.carousel_style:
+        cfg.setdefault("visual_styles", {})["carousel"] = args.carousel_style
+    if args.infographic_style:
+        cfg.setdefault("visual_styles", {})["infographic"] = args.infographic_style
+    if args.reels_style:
+        cfg.setdefault("visual_styles", {})["reels"] = args.reels_style
 
     if args.terms:
         extra = [t.strip() for t in args.terms.split(",") if t.strip()]

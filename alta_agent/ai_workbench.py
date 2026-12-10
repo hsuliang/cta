@@ -824,6 +824,12 @@ def run_stage2(
             logo_restriction_line = "禁止拼貼、分割畫面、多格漫畫及額外品牌 Logo。"
             yt_logo_hint = ""
 
+        v_styles = cfg.get("visual_styles") or {}
+        default_style = (v_styles.get("default") or cfg.get("visual_style_preset") or "自動智慧匹配（依內容主題推薦）").strip()
+        yt_style = (v_styles.get("yt_thumb") or default_style).strip()
+        carousel_style = (v_styles.get("carousel") or default_style).strip()
+        infographic_style = (v_styles.get("infographic") or default_style).strip()
+
         sys_prompt_visual = _render_prompt(
             "visual.txt",
             speaker_clause=speaker_clause,
@@ -834,7 +840,10 @@ def run_stage2(
             logo_inline_hint=logo_inline_hint,
             logo_restriction_line=logo_restriction_line,
             yt_logo_hint=yt_logo_hint,
-            visual_style_preset=cfg.get("visual_style_preset", "自動智慧匹配（依內容主題推薦）"),
+            visual_style_preset=default_style,
+            yt_style=yt_style,
+            carousel_style=carousel_style,
+            infographic_style=infographic_style,
             best_title=best_title,
         )
         visual_md, used_creative_model = caller.call(
