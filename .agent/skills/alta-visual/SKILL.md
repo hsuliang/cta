@@ -16,8 +16,9 @@ description: 視覺批次生圖與 Reels 自動剪片 Agent。當使用者要求
 - 若目前工作區底下有 `alta_agent/`，直接使用之；若在獨立節目工作區（如 `噗噗聊聊`、`居久屋微醺夜`、`T++教育+年華`）中以全域 Skill 呼叫，則循本 `SKILL.md` 實體路徑向上解析至 `<SKILL_REPO>/alta_agent/`（共用其 `.venv`、`local_config.json`、`.env` 與腳本）。
 - 接著讀取 `{ALTA_AGENT_DIR}/local_config.json`（若不存在，自動回退至 `local_config.example.json` 與相對路徑）：
 - `output_root`：該集黃金三檔所在的輸出根目錄（若目前工作區本身即為節目工作資料夾，優先使用該工作區底下的 `{作品名稱}/`）
-- `character_refs_dir`：本機角色母版圖庫資料夾（預設 `./00_待處理素材/角色母版`）
-- `style_refs_dir`：本機風格參考圖資料夾（預設 `./00_待處理素材/風格參考`，放入常用風格圖後即可直接點名模仿）
+- `character_refs_dir`：共用角色母版圖庫資料夾（預設 `./00_待處理素材/角色母版`，放跨節目共用角色如 `@BO`、`@A-liang`）
+- `style_refs_dir`：共用風格參考圖資料夾（預設 `./00_待處理素材/風格參考`）
+- **兩層自動查找規則（節目優先 → 共用母庫備援）**：查找角色母版與風格參考圖時，**優先搜尋目前開啟之工作區底下的 `00_角色母版/` 與 `00_風格參考/`**（例如 `噗噗聊聊/00_角色母版/`、`居久屋微醺夜/00_風格參考/`）；若找不到才自動回退至 `local_config.json` 指定的共用母庫 `character_refs_dir` / `style_refs_dir`。
 - `bgm_dir`：Reels 選配輕音樂資料夾（預設 `./00_待處理素材/BGM`）
 - `image_api.default_model` / `default_size`：API 生圖預設模型與解析度（預設 `gemini-3.1-flash-image-preview`、`1K`）
 - `chatgpt_projects`：依 `series_key`（或目前工作區名稱含 `噗噗聊聊` / `居久屋` / `T++`）對應的 ChatGPT 專案名稱、專案 URL 與 4 種圖卡對話名稱／URL
@@ -54,7 +55,7 @@ description: 視覺批次生圖與 Reels 自動剪片 Agent。當使用者要求
 ### 引擎 4：Antigravity 內建生圖（`image-generator` 子代理 — 免 API Key、免開瀏覽器、0 彈窗，推薦！）
 - **完全免外部 API Key、免開 Chrome、0 次上傳確認彈窗**，直接呼叫 `invoke_subagent(TypeName="image-generator")` 逐張生圖。
 - **同時支援「本機角色母版」＋「風格參考圖」**：
-  - 自動從 `character_refs_dir`（如 `EP175.png`、`BO.png`）與 `style_refs_dir`（如 `招牌漫畫風.jpg`）帶入圖片絕對路徑，或直接沿用使用者於對話中臨時上傳的參考圖！
+  - 依「**節目工作區優先 → 共用母庫備援**」規則，優先從目前工作區的 `00_角色母版/` 與 `00_風格參考/` 查找對應圖片，找不到再回退至 `character_refs_dir`（如 `BO.png`）與 `style_refs_dir`（如 `招牌漫畫風.jpg`），亦支援直接沿用使用者於對話中臨時上傳的參考圖！
   - 多張輪播圖生圖時，第 2～4 張可一併附上第 1 張剛生成的成圖路徑作為風格與角色一致性鎖定參考。
 - **自動歸檔**：因 `image-generator` 產出位於對話 Artifact 目錄，主 Agent 生成完每張後須自動複製（或轉存）至標準歸檔路徑（`{out_dir}/{作品名稱}_YT_Thumb.png`、`{out_dir}/Carousel/{作品名稱}_Carousel_01.png`～`_04.png`、`{out_dir}/{作品名稱}_Infographic.png`）。
 
