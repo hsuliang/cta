@@ -14,11 +14,19 @@ description: 個人影音轉錄與全媒體創作 Agent。當使用者丟入本�
 
 ---
 
-## 本機設定載入與防呆（開箱即用）
+## 本機設定載入、全域定位與工作區自動分類（開箱即用）
 
-執行前請先檢查工作區根目錄下的 `alta_agent/local_config.json`：
-- **若存在**：讀取其中的 `output_root`、`inbox_dir`、`archive_dir`、`default_mascot_ref` 等個人化環境設定。
-- **若不存在（首次安裝／新使用者）**：直接沿用 `alta_agent/local_config.example.json` 預設值（相對路徑 `./output`、`./00_待處理素材`、`./achieve`，預設配角為 `無`），**不需硬編碼任何使用者絕對路徑即可正常運作**；必要時可引導使用者複製 `local_config.example.json` 為 `local_config.json` 客製化。
+1. **工具庫根目錄定位（支援全域跨工作區執行）**：
+   - 若目前工作區底下有 `alta_agent/`，直接使用該 `alta_agent/`（稱為 `ALTA_AGENT_DIR`）。
+   - 若使用者開啟的是其他工作區（例如 `噗噗聊聊`、`居久屋微醺夜`、`T++教育+年華`），則循本 `SKILL.md` 實體路徑向上解析至 `<SKILL_REPO>/alta_agent/`（本機預設為 `/Users/aliang/Github/ALTA notebooks/alta_agent/`），共用該目錄內的 `.venv`、`local_config.json`、`.env`、`.blogger_auth.json` 與提示詞範本。
+2. **依目前工作區名稱自動對應系列與輸出目錄**：
+   - 檢查目前開啟的工作區資料夾名稱（`WORKSPACE_NAME`）：
+     - 若含 `噗噗聊聊` → 自動套用 `--series "噗噗聊聊"`（含對應 CTA 與 ChatGPT 專案路由），且預設輸出目錄改為目前工作區 `{WORKSPACE}/{作品名稱}/`（透過 `--out "{WORKSPACE}"` 傳入）。
+     - 若含 `居久屋` → 自動套用 `--series "居久屋"`，預設輸出至 `{WORKSPACE}/{作品名稱}/`。
+     - 若含 `T++` 或 `年華` → 自動套用 `--series "T++"`，預設輸出至 `{WORKSPACE}/{作品名稱}/`。
+   - 若於 `ALTA notebooks` 或其他未歸類工作區執行，則沿用 `local_config.json` 的 `output_root` 與自動偵測系列。
+3. **本機設定檔防呆**：
+   - 讀取 `{ALTA_AGENT_DIR}/local_config.json`（若不存在則回退至 `local_config.example.json` 預設相對路徑），取得 `output_root`、`inbox_dir`、`archive_dir`、`google_drive`、`default_mascot_ref` 等個人化環境設定。
 
 ---
 

@@ -10,14 +10,16 @@ description: 視覺批次生圖與 Reels 自動剪片 Agent。當使用者要求
 
 ---
 
-## 0. 本機設定載入（開箱即用、零個人資訊硬編碼）
+## 0. 本機設定載入與全域跨工作區定位（開箱即用）
 
-執行任何生圖或剪片前，主 Agent **必須先讀取工作區下的 `alta_agent/local_config.json`**（若不存在，自動回退至 `alta_agent/local_config.example.json` 與專案相對路徑）：
-- `output_root`：該集黃金三檔所在的輸出根目錄（預設 `./output`）
+執行任何生圖或剪片前，主 Agent **必須先定位 `alta_agent/` 工具庫目錄（稱為 `ALTA_AGENT_DIR`）**：
+- 若目前工作區底下有 `alta_agent/`，直接使用之；若在獨立節目工作區（如 `噗噗聊聊`、`居久屋微醺夜`、`T++教育+年華`）中以全域 Skill 呼叫，則循本 `SKILL.md` 實體路徑向上解析至 `<SKILL_REPO>/alta_agent/`（共用其 `.venv`、`local_config.json`、`.env` 與腳本）。
+- 接著讀取 `{ALTA_AGENT_DIR}/local_config.json`（若不存在，自動回退至 `local_config.example.json` 與相對路徑）：
+- `output_root`：該集黃金三檔所在的輸出根目錄（若目前工作區本身即為節目工作資料夾，優先使用該工作區底下的 `{作品名稱}/`）
 - `character_refs_dir`：本機角色母版圖庫資料夾（預設 `./00_待處理素材/角色母版`）
 - `bgm_dir`：Reels 選配輕音樂資料夾（預設 `./00_待處理素材/BGM`）
 - `image_api.default_model` / `default_size`：API 生圖預設模型與解析度（預設 `gemini-3.1-flash-image-preview`、`1K`）
-- `chatgpt_projects`：依 `series_key` 對應的 ChatGPT 專案名稱、專案 URL 與 4 種圖卡對話名稱／URL
+- `chatgpt_projects`：依 `series_key`（或目前工作區名稱含 `噗噗聊聊` / `居久屋` / `T++`）對應的 ChatGPT 專案名稱、專案 URL 與 4 種圖卡對話名稱／URL
 
 > 所有私人本機路徑與 ChatGPT 專案網址均存於已列入 `.gitignore` 的 `alta_agent/local_config.json`，不會寫死於 Skill 檔案中。
 
