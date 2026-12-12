@@ -93,9 +93,10 @@ description: 個人影音轉錄與全媒體創作 Agent。當使用者丟入本�
           - `資訊圖表`（3:4，1 張）
           - （或「先不用」）
         - **靜態圖卡生圖方式（單選，僅勾選 YT 封面／輪播圖／資訊圖表時適用）**：
-          1. **Gemini（網頁版）**
-          2. **ChatGPT（網頁版）**
-          3. **API Key（`gemini-3.1-flash-image-preview`，1K）**
+          1. **Antigravity 內建生圖（推薦！免 API Key、免開瀏覽器、0 彈窗，支援本機角色母版＋風格參考圖）**
+          2. **Gemini（網頁版）**
+          3. **ChatGPT（網頁版）**
+          4. **API Key（`gemini-3.1-flash-image-preview`，1K）**
         - **分工接棒規則**：
           - **YT 封面／社群輪播圖／資訊圖表** → 讀取並遵循 `alta-visual` Skill 執行批次生圖並歸檔至黃金三檔同一資料夾。
           - **Reels 短影音** → **優先呼叫接棒 `reels-clipper` Skill**（直接帶入剛校對好的 `.srt` 與原始音訊／影片檔，跳過 Step 1 重複轉錄，並自動帶入使用者於第 3 步或 `config.json` 的 `visual_styles.reels` 指定之 Reels 專屬風格〔未指定時亦可當場單獨挑選，不影響輪播圖〕，依序走分段提案 → 分鏡腳本表過目確認 → 樣式與生圖通路選擇 → 1.08x 原音精剪＋粗黑體同步字幕合成；若選 ChatGPT 生圖可沿用 `alta_agent/local_config.json` 專案路由，成片存回黃金三檔資料夾）。若執行環境未安裝 `reels-clipper`，則自動回退改由 `alta-visual` 的 `render_reels.py` 完成。

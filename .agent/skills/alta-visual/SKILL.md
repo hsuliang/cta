@@ -6,7 +6,7 @@ description: 視覺批次生圖與 Reels 自動剪片 Agent。當使用者要求
 # ALTA 視覺生圖與 Reels 自動成片 Agent
 
 ## 功能概述
-串接 `alta-transcribe` 產出的 `{out_dir}/_meta/agy_creative.json` 與戰情室 HTML，支援 **三軌生圖引擎（1. Gemini 網頁版 / 2. ChatGPT 網頁版 / 3. Gemini Image API Key）** 進行批次生圖、自動下載改名歸檔至黃金三檔同一資料夾，並在 Reels 5 張素材備齊後自動呼叫 `alta_agent/render_reels.py`（FFmpeg）一條龍合成 9:16 直式 MP4 影片（支援講者原音精華配音、自動燒錄底部安全區同步字幕，以及選配輕音樂 BGM 鋪底）。
+串接 `alta-transcribe` 產出的 `{out_dir}/_meta/agy_creative.json` 與戰情室 HTML，支援 **四軌生圖引擎（1. Gemini 網頁版 / 2. ChatGPT 網頁版 / 3. Gemini Image API Key / 4. Antigravity 內建生圖 `image-generator`）** 進行批次生圖、自動改名歸檔至黃金三檔同一資料夾，並在 Reels 5 張素材備齊後自動呼叫 `alta_agent/render_reels.py`（FFmpeg）一條龍合成 9:16 直式 MP4 影片（支援講者原音精華配音、自動燒錄底部安全區同步字幕，以及選配輕音樂 BGM 鋪底）。
 
 ---
 
@@ -17,6 +17,7 @@ description: 視覺批次生圖與 Reels 自動剪片 Agent。當使用者要求
 - 接著讀取 `{ALTA_AGENT_DIR}/local_config.json`（若不存在，自動回退至 `local_config.example.json` 與相對路徑）：
 - `output_root`：該集黃金三檔所在的輸出根目錄（若目前工作區本身即為節目工作資料夾，優先使用該工作區底下的 `{作品名稱}/`）
 - `character_refs_dir`：本機角色母版圖庫資料夾（預設 `./00_待處理素材/角色母版`）
+- `style_refs_dir`：本機風格參考圖資料夾（預設 `./00_待處理素材/風格參考`，放入常用風格圖後即可直接點名模仿）
 - `bgm_dir`：Reels 選配輕音樂資料夾（預設 `./00_待處理素材/BGM`）
 - `image_api.default_model` / `default_size`：API 生圖預設模型與解析度（預設 `gemini-3.1-flash-image-preview`、`1K`）
 - `chatgpt_projects`：依 `series_key`（或目前工作區名稱含 `噗噗聊聊` / `居久屋` / `T++`）對應的 ChatGPT 專案名稱、專案 URL 與 4 種圖卡對話名稱／URL
@@ -25,7 +26,7 @@ description: 視覺批次生圖與 Reels 自動剪片 Agent。當使用者要求
 
 ---
 
-## 1. 三軌生圖引擎總覽
+## 1. 四軌生圖引擎總覽
 
 執行生圖前，若使用者尚未指定引擎，先確認使用哪一種方式：
 
@@ -49,6 +50,13 @@ description: 視覺批次生圖與 Reels 自動剪片 Agent。當使用者要求
     "<out_dir>" --types "yt,carousel" --model gemini-3.1-flash-image-preview --size 1K
   ```
   （`--types` 支援複選逗號分隔：`yt,carousel,reels,infographic`；單張重畫可加 `--only 2`。）
+
+### 引擎 4：Antigravity 內建生圖（`image-generator` 子代理 — 免 API Key、免開瀏覽器、0 彈窗，推薦！）
+- **完全免外部 API Key、免開 Chrome、0 次上傳確認彈窗**，直接呼叫 `invoke_subagent(TypeName="image-generator")` 逐張生圖。
+- **同時支援「本機角色母版」＋「風格參考圖」**：
+  - 自動從 `character_refs_dir`（如 `EP175.png`、`BO.png`）與 `style_refs_dir`（如 `招牌漫畫風.jpg`）帶入圖片絕對路徑，或直接沿用使用者於對話中臨時上傳的參考圖！
+  - 多張輪播圖生圖時，第 2～4 張可一併附上第 1 張剛生成的成圖路徑作為風格與角色一致性鎖定參考。
+- **自動歸檔**：因 `image-generator` 產出位於對話 Artifact 目錄，主 Agent 生成完每張後須自動複製（或轉存）至標準歸檔路徑（`{out_dir}/{作品名稱}_YT_Thumb.png`、`{out_dir}/Carousel/{作品名稱}_Carousel_01.png`～`_04.png`、`{out_dir}/{作品名稱}_Infographic.png`）。
 
 ---
 
