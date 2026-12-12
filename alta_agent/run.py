@@ -88,6 +88,7 @@ def main() -> int:
     parser.add_argument("--ep", default="", help="指定集數編號（如 EP189 或 189，供噗噗聊聊 Blog 標題前綴使用）")
     parser.add_argument("--cta", default="", help="單次自訂 CTA 文字或 HTML")
     parser.add_argument("--yt-url", default="", help="嵌入 Blog 頂部之 YouTube 網址")
+    parser.add_argument("--publish-at", default="", help="預計上架時間（格式 yyyy/mm/dd hh:mm，顯示於戰情室標題區上方）")
     parser.add_argument("--pov", default="", help="文章敘事人稱（第一人稱 / 第三人稱）")
     parser.add_argument("--length", default="", help="文章字數深度（如：約 1500 字 / 約 1200 字 / 約 800 字）")
     parser.add_argument("--h2-style", default="", help="段落 H2 標題風格（雙段式 / 疑問句 / Emoji）")
@@ -148,6 +149,8 @@ def main() -> int:
         cfg["ep_number"] = args.ep
     if args.yt_url:
         cfg["blog_youtube_url"] = args.yt_url
+    if args.publish_at:
+        cfg["publish_at"] = args.publish_at
     if args.pov:
         cfg["blog_pov"] = args.pov
     if args.length:

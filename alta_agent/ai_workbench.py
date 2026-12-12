@@ -852,6 +852,7 @@ def run_stage2(
             requested_model=creative_model,
         )
 
+    publish_at_norm = _normalize_publish_at(cfg.get("publish_at") or "")
     warroom_html = build_all_in_one_warroom_html(
         stem=stem,
         readable_txt=readable_full_txt,
@@ -865,6 +866,7 @@ def run_stage2(
         social_raw=social_md,
         visual_raw=visual_md,
         out_dir=str(out_dir),
+        publish_at=publish_at_norm,
     )
     warroom_path = out_dir / f"{stem}_全媒體創作戰情室.html"
     warroom_path.write_text(warroom_html, encoding="utf-8")
@@ -893,6 +895,18 @@ def run_stage2(
         "proofread_model": stage1_state["proofread_model"],
         "creative_model": used_creative_model,
     }
+
+
+def _normalize_publish_at(raw: str) -> str:
+    """Normalize publish datetime string into yyyy/mm/dd hh:mm (24-hour)."""
+    s = (raw or "").strip()
+    if not s:
+        return ""
+    m = re.match(r"^(\d{4})[-/](\d{1,2})[-/](\d{1,2})[T\s]+(\d{1,2}):(\d{2})(?::\d{2})?$", s)
+    if m:
+        y, mo, d, hh, mm = (int(x) for x in m.groups())
+        return f"{y:04d}/{mo:02d}/{d:02d} {hh:02d}:{mm:02d}"
+    return s
 
 
 def _build_seo_geo_jsonld(
@@ -1155,6 +1169,7 @@ def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
         agy_creative.get("social_md") or "", fb_series_label, fb_series_hashtag
     )
 
+    publish_at_norm = _normalize_publish_at(cfg.get("publish_at") or agy_creative.get("publish_at") or "")
     warroom_html = build_all_in_one_warroom_html(
         stem=stem,
         readable_txt=readable_full_txt,
@@ -1168,6 +1183,7 @@ def run_assemble(stage1_state: dict, agy_creative: dict, cfg: dict) -> dict:
         social_raw=social_md_final,
         visual_raw=agy_creative.get("visual_md") or "",
         out_dir=str(out_dir),
+        publish_at=publish_at_norm,
     )
     warroom_path = out_dir / f"{stem}_全媒體創作戰情室.html"
     warroom_path.write_text(warroom_html, encoding="utf-8")

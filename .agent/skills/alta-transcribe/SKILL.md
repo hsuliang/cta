@@ -44,17 +44,18 @@ description: 個人影音轉錄與全媒體創作 Agent。當使用者丟入本�
    - **參數對照**：
      - 模型與頻率：`--proofread-model`、`--creative-model`、`--api-interval`、`--model`
      - 模組開關：`--only-srt`、`--no-proofread`、`--no-smart-punct`、`--keep-fillers`、`--no-titles`、`--no-blog`、`--no-social`、`--no-visual`
-     - Blog 與 Blogger：`--series`、`--cta`、`--yt-url`、`--pov`、`--length`、`--h2-style`、`--no-summary-table`、`--no-blogger`、`--blogger-publish`
+     - Blog 與 Blogger：`--series`、`--cta`、`--yt-url`、`--publish-at`（預計上架時間 `yyyy/mm/dd hh:mm`，顯示於戰情室標題區上方）、`--pov`、`--length`、`--h2-style`、`--no-summary-table`、`--no-blogger`、`--blogger-publish`
      - 社群與視覺：`--hook-style`、`--speaker-ref`（主角 `@代號` 或 `無`）、`--mascot-ref`（依 `local_config.json` 的 `default_mascot_ref`，預設為 `無` 或使用者指定配角）、`--logo-ref`（預設不加 Logo；僅使用者明確指定時才加入）、`--no-logo`、`--visual-style`（總風格）與分圖種獨立覆寫：`--yt-style`、`--carousel-style`、`--infographic-style`、`--reels-style`
      - 專有名詞：`--terms "詞1,詞2"`
 
 3. **執行第一階段**：
    - **軌道 2（預設）**：執行 `alta_agent/.venv/bin/python alta_agent/run.py "<source>" --stage 1 --no-proofread --no-titles [參數]` 取得純本機轉錄之 `.srt` 與 `_meta/stage1_state.json`（程式於產出與最終交付前均自動執行 6 項 SRT 品質健檢與自動修復：確保 0 重疊、至少 40ms 安全間距、無孤兒標點與極短閃現句，杜絕 YouTube Studio 紅框）；完成後由 **AGY Agent 親自讀取並校對字幕錯別字／專有名詞**（以腳本回寫 `.srt` 與 `stage1_state.json`，不更動時間碼）、**產出自然分段附小標的 `{作品名稱}.txt` 順稿**，並嚴格依 `alta_agent/prompts/titles.txt` 規範產出 9 組精簡去人名標題。
    - **軌道 1（指定時）**：執行 `run.py "<source>" --stage 1 [參數]`，完成後列出 `STAGE1_TITLES_JSON` 的 9 組標題。
-   - **參考相片、YT 網址與視覺風格防呆詢問**：列出 9 組標題時，若使用者尚未提供以下三項，請**一併詢問**（皆可簡答）：
+   - **參考相片、YT 網址、視覺風格與預計上架時間防呆詢問**：列出 9 組標題時，若使用者尚未提供以下四項，請**一併詢問**（皆可簡答）：
      1. **主角參考相片 `@代號`**：「這集主角（講師／來賓）的參考角色 `@代號` 是什麼？（例如 `@Speaker`；若無請回『無照片』或指定 `image1`，配角則依設定檔預設或另行指定）」
      2. **嵌入 Blog 的 YouTube 網址**：「是否有 **YouTube 影片網址** 要嵌入 Blog 文章頂部？（若沒有或尚未上傳請回『無』）」
      3. **視覺生圖風格（選填）**：「圖片風格要沿用預設（自動智慧匹配），還是本集要指定風格？（可統一指定，或分開指定如：`封面寫實、輪播日系插畫、資訊圖表手繪筆記、Reels 3D風`；常用選項：自動匹配／Q版手繪插畫／現代極簡扁平／日系粉彩繪本／手繪筆記塗鴉／3D黏土公仔／電影級寫實／自訂）」
+     4. **預計上架時間（選填）**：「這集有**預計上架時間**嗎？（格式 `yyyy/mm/dd hh:mm`，例如 `2026/12/15 20:00`；若沒有可略過。⚠️ 若使用者只給了日期但沒給時間，務必先追問確認幾點幾分，再寫入 `publish_at`！）」
 
 4. **執行第二階段與交付**：
    - **軌道 1**：執行 `run.py "<out_dir>" --stage 2 --title "<定案標題>" --speaker-ref "<@代號或無>" [--yt-url "<YT網址>"] [相同覆寫參數]`。
@@ -64,11 +65,15 @@ description: 個人影音轉錄與全媒體創作 Agent。當使用者丟入本�
         - **Blog（依 `blog.txt`，含 SEO + GEO 強化）**：長度須達 **2,500–3,500 字**（保留講者實戰案例、細節與步驟），含開頭「📌 本集 30 秒精華導讀」卡片（有真實時間碼時**必含 `<b>⏱️ 影片時間軸快速跳轉</b>` 章節清單**；若有提供 YT 網址，系統組裝時會自動升級為可點擊的 YouTube 時間碼超連結）、4～6 個 `<h2>` 與 `<hr>`（每個 `<h2>` 首段採 **GEO 答案前置＋明確主詞**）、短段落 `<p style="color:#263238; ...">`、**2 處**齊左不斜體 `<blockquote>`、步驟 `<ul>`、文末「重點回顧表格」`<table>`、**文末「❓ 常見問題（FAQ）」3～5 題**（`<h3>`＋`<p>`），以及完整 `seo_data`（`seo_title`、`meta_description`、`tldr_summary`、`slug`、`labels`、`core_keywords`、`long_tail_keywords`、`faq_items`；程式會自動組裝 Schema.org `Article`＋`FAQPage` JSON-LD 並內嵌至 Blog HTML 尾端）。
         - **YT 簡介（依 `yt_desc.txt`）**：須完整包含 `【📌 本集精華簡介】`、`【✨ 本集三大核心重點】`、`【⏱️ 時間軸章節快速跳轉】` 3 大純文字區塊（不需輸出各章節重點導覽）；**YT 相關產出（含 YT 簡介與 YT 封面）預設一律不加節目分類與集數前綴**。
         - **社群與視覺（依 `social.txt` / `visual.txt`）**：須完整使用 `[FB_POST_START]`、`[IG_POST_START]`、`[LINE_POST_START]`，以及依序輸出三大視覺與 Reels 文案拆卡標籤：`[YT_THUMB_START]`、`[CAROUSEL_1_START]..[CAROUSEL_4_END]`、`[INFOGRAPHIC_ZH_START]`、`[REELS_CAPTION_START]`（不需輸出 Reels 5 張分鏡圖卡與英文資訊圖表），確保每張卡片都有獨立複製鈕；**所有生圖提示詞預設一律不加 Logo（不含任何浮水印，除非使用者明確指定）**；**所有視覺圖卡與 YT 封面主角一律是該集「講師／來賓」（未指定 `@代號` 時寫 `image1`＋該來賓身分特徵，不可誤寫成主持人）**。
-     3. 將完整創作內容寫入 `{out_dir}/_meta/agy_creative.json`（含 `best_title`、`series_key`、`custom_cta_html`、**完整 9 組標題 `titles_only_raw`**、`yt_desc_plain`、`yt_chapters_plain`、`blog_title`、`body_html`、`seo_data`、`social_md`、`visual_md`，以及強烈建議寫入的 `reels_audio_clips`：`{"source_media": "<原始音訊/影片路徑>", "clips": [{"slide": 1, "start_ms": ..., "end_ms": ...}, ..., {"slide": 5, "start_ms": ..., "end_ms": ..., "tail_pad_s": 1.5}]}`，採「全集摘要圖卡＋2～3 處完整語氣連貫原音精剪、總長約 25～32 秒」策略，供 `render_reels.py` 自動合成講者原聲配音與底部安全區同步字幕）。
-     4. 執行 `run.py "<out_dir>" --stage assemble [--yt-url "<YT網址>"] [參數]`（內建 `_validate_agy_creative` 防呆驗證，通過後自動組裝戰情室 HTML 並推送 Blogger 草稿）。
-   - **結案強制檢查、`achieve/` 歸檔與視覺生圖銜接流程**（全部完成後才執行）：
+     3. 將完整創作內容寫入 `{out_dir}/_meta/agy_creative.json`（含 `best_title`、`publish_at`〔若有提供預計上架時間則填 `yyyy/mm/dd hh:mm`，無則留空〕、`series_key`、`custom_cta_html`、**完整 9 組標題 `titles_only_raw`**、`yt_desc_plain`、`yt_chapters_plain`、`blog_title`、`body_html`、`seo_data`、`social_md`、`visual_md`，以及強烈建議寫入的 `reels_audio_clips`：`{"source_media": "<原始音訊/影片路徑>", "clips": [{"slide": 1, "start_ms": ..., "end_ms": ...}, ..., {"slide": 5, "start_ms": ..., "end_ms": ..., "tail_pad_s": 1.5}]}`，採「全集摘要圖卡＋2～3 處完整語氣連貫原音精剪、總長約 25～32 秒」策略，供 `render_reels.py` 自動合成講者原聲配音與底部安全區同步字幕）。
+     4. 執行 `run.py "<out_dir>" --stage assemble [--yt-url "<YT網址>"] [--publish-at "yyyy/mm/dd hh:mm"] [參數]`（內建 `_validate_agy_creative` 防呆驗證，通過後自動組裝戰情室 HTML 並推送 Blogger 草稿）。
+   - **結案強制檢查、`achieve/` 歸檔、Google 雲端硬碟同步與視覺生圖銜接流程**（全部完成後才執行）：
      1. 讀取 `SUMMARY_JSON`，回報黃金三檔連結，並**明確檢查且回報 Google Blogger 草稿推送狀態**（成功與草稿連結，或失敗原因；除非使用者明確指定 `--no-blogger`，否則絕不可默默略過）。
-     2. 每次產出戰情室完成，**預設一律要將戰情室 HTML 複製進設定檔指定的 `archive_dir`（預設 `./achieve/`）**：
+     2. **Google 雲端硬碟同步（讀取 `local_config.json` 的 `google_drive`）**：
+        - 若 `google_drive.enabled` 為 `true`：將本集產出的所有交付檔（黃金三檔 `.srt` / `.txt` / `_全媒體創作戰情室.html`，以及後續生圖產出的封面／輪播圖／資訊圖表／Reels MP4；不含 `_meta/`）同步到指定的雲端硬碟資料夾（`folder_id`）：
+          - 若 `local_sync_dir` 有設定且本機資料夾存在，直接複製進 `{local_sync_dir}/{作品名稱}/`；
+          - 否則依 `gdrive` Skill 使用 `gdrive` CLI 在 `folder_id` 下建立／沿用 `{作品名稱}` 子資料夾並上傳檔案（若尚未登入 `gdrive` 插件則提示使用者點擊授權後再上傳），結案時一併回報雲端硬碟同步狀態與資料夾連結。
+     3. 每次產出戰情室完成，**預設一律要將戰情室 HTML 複製進設定檔指定的 `archive_dir`（預設 `./achieve/`）**：
         - 若使用者在過程中**已指定歸檔檔名**（例如 `EP001`），直接複製為 `{archive_dir}/{檔名}.html` 並依專案規範提交推送。
         - 若使用者**尚未指定檔名**，在結案回報時將「詢問歸檔檔名」與下方第 3 點「是否立即生圖」**合併一次詢問**，減少來回次數。
      3. **結案主動銜接視覺生圖與 Reels 短影音（分工接棒 `alta-visual` / `reels-clipper`）**：完成黃金三檔輸出後，務必主動詢問使用者：
