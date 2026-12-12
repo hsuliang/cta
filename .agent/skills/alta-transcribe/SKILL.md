@@ -81,6 +81,7 @@ description: 個人影音轉錄與全媒體創作 Agent。當使用者丟入本�
         - 若 `google_drive.enabled` 為 `true`：將本集產出的所有交付檔（黃金三檔 `.srt` / `.txt` / `_全媒體創作戰情室.html`，以及後續生圖產出的封面／輪播圖／資訊圖表／Reels MP4；不含 `_meta/`）同步到指定的雲端硬碟資料夾（`folder_id`）：
           - 若 `local_sync_dir` 有設定且本機資料夾存在，直接複製進 `{local_sync_dir}/{作品名稱}/`；
           - 否則依 `gdrive` Skill 使用 `gdrive` CLI 在 `folder_id` 下建立／沿用 `{作品名稱}` 子資料夾並上傳檔案（若尚未登入 `gdrive` 插件則提示使用者點擊授權後再上傳），結案時一併回報雲端硬碟同步狀態與資料夾連結。
+           - **⚠️ 防重複建夾鐵律（冪等檢查）**：呼叫 `gdrive mutate mkdir` 前（包含任何錯誤重試前），**必須先執行 `gdrive readonly ls <parent_id> --json` 檢查是否已存在同名資料夾**，存在就直接沿用該 `id`，絕不盲目新建；且 `gdrive mutate mkdir` / `upload` 回傳為純文字（如 `Created folder: ... (ID: ...)`），**不可對其輸出直接做 `json.loads()`**，以免建夾成功卻因解析失敗重試而產生重複空資料夾。上傳檔案前亦建議先比對同名檔案，已存在則改用 `gdrive mutate update <file_id> <path>` 覆蓋更新。
      3. 每次產出戰情室完成，**預設一律要將戰情室 HTML 複製進設定檔指定的 `archive_dir`（預設 `./achieve/`）**：
         - 若使用者在過程中**已指定歸檔檔名**（例如 `EP001`），直接複製為 `{archive_dir}/{檔名}.html` 並依專案規範提交推送。
         - 若使用者**尚未指定檔名**，在結案回報時將「詢問歸檔檔名」與下方第 3 點「是否立即生圖」**合併一次詢問**，減少來回次數。
