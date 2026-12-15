@@ -45,9 +45,7 @@ def detect_series(title: str, source_name: str, filename: str, labels: list[str]
         or "年華" in source_name
     ):
         return "T++教育+年華"
-    if re.search(r"EP\d+", filename, re.I):
-        return "噗噗聊聊 Podcast"
-    return "精選專題"
+    return "其他"
 
 
 def parse_html_entry(p: Path) -> dict:
