@@ -78,19 +78,20 @@ description: 個人影音轉錄與全媒體創作 Agent。當使用者丟入本�
    - **結案強制檢查、`achieve/` 歸檔、Google 雲端硬碟同步與視覺生圖銜接流程**（全部完成後才執行）：
      1. 讀取 `SUMMARY_JSON`，回報黃金三檔連結，並**明確檢查且回報 Google Blogger 草稿推送狀態**（成功與草稿連結，或失敗原因；除非使用者明確指定 `--no-blogger`，否則絕不可默默略過）。
      2. **Google 雲端硬碟同步（讀取 `local_config.json` 的 `google_drive`）**：
-        - 若 `google_drive.enabled` 為 `true`：將本集產出的所有交付檔（黃金三檔 `.srt` / `.txt` / `_全媒體創作戰情室.html`，以及後續生圖產出的封面／輪播圖／資訊圖表／Reels MP4；不含 `_meta/`）同步到指定的雲端硬碟資料夾（`folder_id`）：
+        - 若 `google_drive.enabled` 為 `true`：將本集產出的所有交付檔（黃金三檔 `.srt` / `.txt` / `_全媒體創作戰情室.html`，以及後續生圖與簡報產出的封面／輪播圖／資訊圖表／Reels MP4／`Slides/`／`_Slides.pptx`；不含 `_meta/`）同步到指定的雲端硬碟資料夾（`folder_id`）：
           - 若 `local_sync_dir` 有設定且本機資料夾存在，直接複製進 `{local_sync_dir}/{作品名稱}/`；
           - 否則依 `gdrive` Skill 使用 `gdrive` CLI 在 `folder_id` 下建立／沿用 `{作品名稱}` 子資料夾並上傳檔案（若尚未登入 `gdrive` 插件則提示使用者點擊授權後再上傳），結案時一併回報雲端硬碟同步狀態與資料夾連結。
            - **⚠️ 防重複建夾鐵律（冪等檢查）**：呼叫 `gdrive mutate mkdir` 前（包含任何錯誤重試前），**必須先執行 `gdrive readonly ls <parent_id> --json` 檢查是否已存在同名資料夾**，存在就直接沿用該 `id`，絕不盲目新建；且 `gdrive mutate mkdir` / `upload` 回傳為純文字（如 `Created folder: ... (ID: ...)`），**不可對其輸出直接做 `json.loads()`**，以免建夾成功卻因解析失敗重試而產生重複空資料夾。上傳檔案前亦建議先比對同名檔案，已存在則改用 `gdrive mutate update <file_id> <path>` 覆蓋更新。
      3. 每次產出戰情室完成，**預設一律要將戰情室 HTML 複製進設定檔指定的 `archive_dir`（預設 `./achieve/`）**：
         - 若使用者在過程中**已指定歸檔檔名**（例如 `EP001`），直接複製為 `{archive_dir}/{檔名}.html` 並依專案規範提交推送。
         - 若使用者**尚未指定檔名**，在結案回報時將「詢問歸檔檔名」與下方第 3 點「是否立即生圖」**合併一次詢問**，減少來回次數。
-     3. **結案主動銜接視覺生圖與 Reels 短影音（分工接棒 `alta-visual` / `reels-clipper`）**：完成黃金三檔輸出後，務必主動詢問使用者：
-        - **是否要用這份戰情室／音檔繼續製作視覺與短影音？要製作哪些（可複選）**：
+     4. **結案主動銜接視覺生圖、Reels 短影音與簡報製作（分工接棒 `alta-visual` / `reels-clipper` / `alta-slides`）**：完成黃金三檔輸出後，務必主動詢問使用者：
+        - **是否要用這份戰情室／順稿／音檔繼續製作視覺、短影音或簡報？要製作哪些（可複選）**：
           - `YT 封面`（16:9，1 張）
           - `社群輪播圖`（1:1，4 張）
           - `Reels 短影音`（9:16，講者原聲配音＋同步字幕 MP4）
           - `資訊圖表`（3:4，1 張）
+          - `簡報製作`（16:9 簡報圖片／PPTX／Google Slides，交棒 `alta-slides`）
           - （或「先不用」）
         - **靜態圖卡生圖方式（單選，僅勾選 YT 封面／輪播圖／資訊圖表時適用）**：
           1. **Antigravity 內建生圖（推薦！免 API Key、免開瀏覽器、0 彈窗，支援本機角色母版＋風格參考圖）**
@@ -100,3 +101,4 @@ description: 個人影音轉錄與全媒體創作 Agent。當使用者丟入本�
         - **分工接棒規則**：
           - **YT 封面／社群輪播圖／資訊圖表** → 讀取並遵循 `alta-visual` Skill 執行批次生圖並歸檔至黃金三檔同一資料夾。
           - **Reels 短影音** → **優先呼叫接棒 `reels-clipper` Skill**（直接帶入剛校對好的 `.srt` 與原始音訊／影片檔，跳過 Step 1 重複轉錄，並自動帶入使用者於第 3 步或 `config.json` 的 `visual_styles.reels` 指定之 Reels 專屬風格〔未指定時亦可當場單獨挑選，不影響輪播圖〕，依序走分段提案 → 分鏡腳本表過目確認 → 樣式與生圖通路選擇 → 1.08x 原音精剪＋粗黑體同步字幕合成；若選 ChatGPT 生圖可沿用 `alta_agent/local_config.json` 專案路由，成片存回黃金三檔資料夾）。若執行環境未安裝 `reels-clipper`，則自動回退改由 `alta-visual` 的 `render_reels.py` 完成。
+          - **簡報製作** → **直接交棒 `alta-slides` Skill**（自動帶入本集 `{out_dir}` 的 `{作品名稱}.txt`、`_meta/agy_creative.json` 與已使用的主角參考圖／視覺風格，1 輪確認文字處理模式、輸出格式〔A 簡報圖片／B PPTX／C Google Slides〕後，**先展示簡報規劃與頁數預覽待使用者確認**再開始生成；成品歸檔至 `{out_dir}/Slides/` 與 `{out_dir}/{作品名稱}_Slides.pptx`，並同步納入 Google Drive 上傳清單）。

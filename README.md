@@ -17,3 +17,11 @@
    - `{音檔名}.srt`：100% 鎖定原始時間碼的 AI 校對後最終字幕。
    - `{音檔名}.txt`：保留原敘述脈絡、不省略細節、自然分段並附有段落小標的高可讀性全本順稿讀本。
    - `{音檔名}_全媒體創作戰情室.html`：一頁式互動總覽網頁（內含 9 組爆款標題、去 Markdown 化直貼 YouTube 簡介欄與 `00:00` 時間軸、升級版 Blog 專欄與自訂永久連結、FB/IG/LINE 貼文、輪播圖 4 張與 Reels 5 張一鍵複製生圖指令，每一區塊皆附獨立複製按鈕！）。
+
+---
+
+### 📜 Agent 工具鏈近期更新（`alta-transcribe` / `alta-visual`）
+- **2026-12-15**：
+  - 修正 Facebook 專頁貼文結尾 CTA 與最後一行 Hashtag 之間強制空至少一行（`alta_agent/ai_workbench.py` 與 `prompts/social.txt`）。
+  - 結案接棒流程正式整合 **`alta-slides` 簡報製作**（同步納入 Google Drive 上傳清單）。
+  - 同步修復搭配之 `reels-clipper`（v3.6）Reels MP4 第一格黑畫面問題。

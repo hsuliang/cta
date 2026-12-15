@@ -387,7 +387,7 @@ def _enforce_fb_post_template(social_md: str, fb_series_label: str, fb_series_ha
 
     body_core = "\n".join(cleaned_lines).strip()
     tags_tail = " ".join([fb_series_hashtag] + extra_tags[:2])
-    new_fb = f"{header_line}\n{like_line}\n\n{body_core}\n\n{cta_line}\n{tags_tail}"
+    new_fb = f"{header_line}\n{like_line}\n\n{body_core}\n\n{cta_line}\n\n{tags_tail}"
     return social_md[: m.start(2)] + "\n" + new_fb + "\n" + social_md[m.end(2) :]
 
 
