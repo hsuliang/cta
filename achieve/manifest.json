@@ -1,7 +1,25 @@
 {
-  "generated_at": "2026-12-15 13:08 UTC",
-  "count": 20,
+  "generated_at": "2026-12-19 01:51 UTC",
+  "count": 21,
   "items": [
+    {
+      "id": "EP178",
+      "file": "EP178.html",
+      "title": "【居久屋課程筆記】兼任小編也能全自動：用 Antigravity 打造專屬工作代理人",
+      "source_name": "EP178 【居久屋微醺夜】不專業小編進化史～聊聊我的工作代理人 Antigravity",
+      "description": "剪30秒短影音曾花4小時？看 A-Liang（ㄚ亮笑長）如何從 Canva、Vrew 一路進化到用 Antigravity 與 MUSE 打造轉錄、寫文、生圖、剪 Reels 到排程的一條龍全自動工作流。",
+      "labels": [
+        "居久屋微醺夜",
+        "AI教學應用",
+        "數位教學",
+        "Antigravity",
+        "AI Agent",
+        "自媒體自動化"
+      ],
+      "series": "居久屋課程筆記",
+      "size_kb": 488.2,
+      "updated": "2026-12-19"
+    },
     {
       "id": "Antigravity_TW_ZH",
       "file": "Antigravity_TW_ZH.html",
