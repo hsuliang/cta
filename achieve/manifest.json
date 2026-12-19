@@ -1,7 +1,26 @@
 {
-  "generated_at": "2026-12-19 01:51 UTC",
-  "count": 21,
+  "generated_at": "2026-12-19 02:58 UTC",
+  "count": 22,
   "items": [
+    {
+      "id": "EP202612-3",
+      "file": "EP202612-3.html",
+      "title": "【T++教育+年華課程筆記】不會寫程式也能做！阿剛老師實戰教學：用 AI＋Google 試算表打造全班互動數位教具，再加碼 AGY 動態有聲繪本與 iPad 遙控神器",
+      "source_name": "EP202612-3 神級 AI 上菜啦！- AI 生成數位教具實作",
+      "description": "不懂程式也能用AI做班級互動教具！阿剛老師實戰示範用Google試算表＋Apps Script（GAS）打造全班畫圖猜字網頁、F12除錯、個人PIN碼防蓋台與多班複製，加碼AGY動態閩南語有聲繪本與iPad區網遙控電腦。",
+      "labels": [
+        "T++",
+        "T++教育+年華",
+        "教育",
+        "教學創新",
+        "AI數位教具",
+        "Google Apps Script",
+        "AGY動態繪本"
+      ],
+      "series": "T++教育+年華",
+      "size_kb": 285.6,
+      "updated": "2026-12-19"
+    },
     {
       "id": "EP178",
       "file": "EP178.html",
