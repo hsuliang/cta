@@ -1,7 +1,25 @@
 {
-  "generated_at": "2026-12-22 04:20 UTC",
-  "count": 25,
+  "generated_at": "2026-12-25 14:35 UTC",
+  "count": 26,
   "items": [
+    {
+      "id": "EP181",
+      "file": "EP181.html",
+      "title": "【居久屋課程筆記】雲端硬碟變身決策大腦：Gemini 跨檔整合五大實戰",
+      "source_name": "EP181 【居久屋微醺夜】茶米教你一點點_從檔案倉庫到決策大腦_Google Drive _ Gemini 跨檔整合實戰",
+      "description": "茶米老師（黃信溢）實戰示範 Google Drive 結合 Gemini 跨檔整合！先關模型訓練守住資安，再解鎖 134 張圖片分類、Word 成績單備份改名加總、手寫作文評分、掃描發票報帳與 HTML 互動網頁預覽。",
+      "labels": [
+        "居久屋微醺夜",
+        "AI教學應用",
+        "數位教學",
+        "Google Drive",
+        "Gemini",
+        "行政效率"
+      ],
+      "series": "居久屋課程筆記",
+      "size_kb": 338.3,
+      "updated": "2026-12-25"
+    },
     {
       "id": "EP193",
       "file": "EP193.html",
