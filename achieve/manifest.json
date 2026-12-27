@@ -1,7 +1,27 @@
 {
-  "generated_at": "2026-12-27 02:48 UTC",
-  "count": 29,
+  "generated_at": "2026-12-27 13:16 UTC",
+  "count": 30,
   "items": [
+    {
+      "id": "EP202612-4",
+      "file": "EP202612-4.html",
+      "title": "【T++教育+年華課程筆記】告別每天重複教 AI！方方老師實戰解析：用 Gemini Skill 打造專屬百人助教工作群組，從 Prompt 到分身一次上手",
+      "source_name": "EP202612-4 Gemini打造第二個分身建立專屬Skill技能",
+      "description": "告別重複輸入提示詞與工具焦慮！方方老師實戰解析 Gemini Skill 技能功能，教你用 LINE 群組邏輯管理百位 AI 助教、三招建立專屬 Skill、中文直式注音神器與對話固化心法。",
+      "labels": [
+        "T++",
+        "T++教育+年華",
+        "教育",
+        "教學創新",
+        "Gemini Skill",
+        "AI教學應用",
+        "方方老師",
+        "數位教學"
+      ],
+      "series": "T++教育+年華",
+      "size_kb": 289.8,
+      "updated": "2026-12-27"
+    },
     {
       "id": "EP194",
       "file": "EP194.html",
